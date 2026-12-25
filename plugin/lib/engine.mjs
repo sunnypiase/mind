@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, readdirSync, realpathSync } from 'node:fs'
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import { ISSUES, KINDS, LABELS, SIDES, STAGES, branch, branchOpen, descendants, needs, packet, parseMap, waits, topQuestions } from '../public/model.mjs'
-import { lastMessage, quoted, words, working, writeAtomic } from './journal.mjs'
+import { lastMessage, quoted, words, working, workingOn, writeAtomic } from './journal.mjs'
 
 const no = msg => { throw new Error(msg) }
 const today = () => new Date().toLocaleDateString('sv-SE')
@@ -22,6 +22,9 @@ export function locate(project, name) {
   const maps = findMaps(project)
   if (!name) {
     if (maps.length === 1) return maps[0]
+    // The one this chat has created or opened.
+    const own = workingOn(project)
+    if (maps.includes(own)) return own
     no(maps.length ? 'The project has several maps, name one: ' + maps.map(m => basename(m, SUFFIX)).join(', ') : 'The project has no map yet.')
   }
   return maps.find(m => resolve(project, name) === m || basename(m, SUFFIX) === basename(name, SUFFIX)) || no(`The project has no map "${name}".`)
@@ -58,27 +61,27 @@ export const USAGE = {
   add_fact: 'add_fact {from[], text, source: https link or a path in the project, ref?}',
   answer: 'answer {question, text, reason, said, ref?}: an accepted answer or its correction',
   revise: 'revise {id, basis|text|reason|source|stage|priority|from[], said?}: refine the wording or the links, from replaces all links',
-  flag: 'flag {ids[], kind: conflict|outdated, why}: pause the discussion until the problem is resolved',
+  flag: 'flag {ids[], kind: conflict|outdated, why, said?}: pause the discussion until the problem is resolved. When new words of the person contradict one accepted answer, flag that answer as a conflict and quote the words in said',
   keep: 'keep {ids[], why, said?}: after a recheck the nodes stay valid. conflict and outdated need said',
   delete: 'delete {ids[], keep?[], said}',
   replace: 'replace {ids[], keep?[], questions[{from[], stage, basis, text}], said}: replace a disputed branch with open questions',
   intent: 'intent {text, reason, problem, said}: agree on the intent or change it',
   requirements: 'requirements {items[{text, kind: change|who|conditions|limits, questions[]}]}: the questions may still be open',
-  criteria: 'criteria {items[{text, side: problem|visible|failure|mustNot, question}], example}: every question already has an accepted answer',
+  criteria: 'criteria {items[{text, side: problem|visible|failure|mustNot, question}], example}: question is where the criterion is recorded as an answer. If it is open, answer it later with confirm',
   solution: 'solution {text, covers: {r1: [ids of stage 3 answers], c1: [...]}}',
   reopen_solution: 'reopen_solution {why}',
-  plan: 'plan {question, parts[{what, gives[r1, c1], after[p1], check}], risks[]}',
+  plan: 'plan {question of stage 4, parts[{what, gives[r1, c1], after[p1], check}], risks[]}',
   summary: 'summary {id, text, covers: {question id: exact fragment of the summary}, without_review?}',
-  confirm: 'confirm {what: requirements|criteria|solution|plan|brief|summary:<id>, said}: only after ask about the same thing',
+  confirm: 'confirm {what: requirements|criteria|solution|plan|brief|summary:<id>, said, answers?[{question, text, reason}]}: only after ask about the same thing. The same consent to criteria or plan also covers the answer they are recorded in: pass it in answers if it is not accepted yet or its text has to be brought in line',
   dismiss_review: 'dismiss_review {id, why}',
   stop: 'stop {said, risks: {question id: risk}}',
 }
 const TAKES = {
   add_question: 'from stage basis text priority ref', add_fact: 'from text source ref', answer: 'question text reason said ref',
-  revise: 'id basis text reason source stage priority from said', flag: 'ids kind why', keep: 'ids why said', delete: 'ids keep said',
+  revise: 'id basis text reason source stage priority from said', flag: 'ids kind why said', keep: 'ids why said', delete: 'ids keep said',
   replace: 'ids keep questions said', intent: 'text reason problem said', requirements: 'items', criteria: 'items example',
   solution: 'text covers', reopen_solution: 'why', plan: 'question parts risks', summary: 'id text covers without_review',
-  confirm: 'what said', dismiss_review: 'id why', stop: 'said risks',
+  confirm: 'what said answers', dismiss_review: 'id why', stop: 'said risks',
 }
 function known(op, name) {
   const odd = Object.keys(op).filter(k => k !== 'op' && !TAKES[name].split(' ').includes(k))
@@ -111,7 +114,7 @@ class Session {
   settle() {
     const disputed = new Set(this.data.nodes.filter(n => n.issue?.kind === 'conflict').map(n => n.id))
     for (const n of this.data.nodes) {
-      if (disputed.has(n.id) && !n.issue.with.some(id => id !== n.id && disputed.has(id))) delete n.issue
+      if (disputed.has(n.id) && !n.issue.said && !n.issue.with.some(id => id !== n.id && disputed.has(id))) delete n.issue
     }
   }
   save() {
@@ -133,11 +136,12 @@ class Session {
   // A decision belongs to the human. The engine demands their own words from the
   // latest message. A short "yes" only answers what the agent has just asked.
   decided(said, ...targets) {
+    if (this.granted) return this.granted
     const message = lastMessage(this.project) || no(SILENT)
     if (!quoted(message.text, text(said, 'said'))) no("These words are not in the person's last message. The decision is theirs. Ask the question and wait for the answer.")
     const asked = this.data.current
     const direct = asked && asked.message !== message.id && targets.some(t => t === asked.target)
-    if (words(said) < 4 && !direct) no('A short consent covers only what the agent asked about right before this message. Ask this question separately or quote fuller words of the person.')
+    if (words(said) < 4 && !direct) no('A short consent covers only what was asked right before this message. Ask about this one next, in the usual way, and accept an ordinary reply. Never ask the person for a longer or special phrase.')
     // A new message with a decision opens the next step of the discussion.
     if (this.data.step?.message !== message.id) this.data.step = { message: message.id, changed: [], last: null }
     if (direct) delete this.data.current
@@ -327,10 +331,11 @@ const OPS = {
   flag(s, op) {
     if (!['conflict', 'outdated'].includes(op.kind)) no('kind is conflict or outdated.')
     const nodes = list(op.ids, 'ids').map(v => s.node(v))
-    if (op.kind === 'conflict' && nodes.length < 2) no('A conflict arises between two or more nodes.')
+    if (op.said && !quoted(lastMessage(s.project)?.text || '', op.said)) no("These words are not in the person's last message.")
+    if (op.kind === 'conflict' && nodes.length < 2 && !op.said) no("A conflict arises between two or more nodes, or between a node and the person's new words in said.")
     for (const n of nodes) {
       if (n.type === 'intent') no('Flag the nodes, not the intent.')
-      n.item.issue = { kind: op.kind, why: text(op.why, 'why'), ...(op.kind === 'conflict' && { with: nodes.map(x => x.id) }) }
+      n.item.issue = { kind: op.kind, why: text(op.why, 'why'), ...(op.kind === 'conflict' && { with: nodes.map(x => x.id) }), ...(op.said && { said: op.said.trim() }) }
       s.mark(n.id)
     }
     s.outdate(nodes)
@@ -407,7 +412,6 @@ const OPS = {
     const items = list(op.items, 'items').map((c, i) => {
       if (!SIDES[c.side]) no('side of a criterion: ' + Object.keys(SIDES).join(', ') + '.')
       const q = s.node(c.question, 'question')
-      if (!q.answer) no(`A criterion is recorded as an accepted answer, but ${q.id} is still open.`)
       return { id: 'c' + (i + 1), text: text(c.text, 'text'), side: c.side, question: q.id }
     })
     const absent = Object.keys(SIDES).filter(k => !items.some(c => c.side === k))
@@ -448,9 +452,10 @@ const OPS = {
     const d = s.data
     s.running()
     if (!d.solution?.confirmed) no('The plan is made after the solution is agreed.')
-    if (s.map.open.length) no('First answer the questions: ' + s.map.open.map(shown).join('; ') + '.')
     const q = s.node(op.question, 'question')
-    if (q.stage !== 3 || !q.answer) no('The plan is recorded as an accepted answer to a stage 4 question.')
+    if (q.stage !== 3) no('The plan is recorded as an answer to a stage 4 question.')
+    const left = s.map.open.filter(x => x !== q)
+    if (left.length) no('First answer the questions: ' + left.map(shown).join('; ') + '.')
     const known = new Set(needs(s.map).map(n => n.id)), given = new Set()
     const parts = list(op.parts, 'parts').map((p, i) => {
       const gives = list(p.gives, `what "${p.what}" provides`)
@@ -497,6 +502,20 @@ const OPS = {
   confirm(s, op) {
     const d = s.data, what = op.what
     const direct = () => s.agreed(op.said, what)
+    // Criteria and the plan live on the map as answers. One consent covers both.
+    const settled = homes => {
+      if (!op.answers?.length) return
+      const said = direct()
+      s.granted = said
+      try {
+        for (const a of op.answers) {
+          const q = s.node(a.question, 'question')
+          if (!homes.includes(q.id)) no(`${q.id} does not hold this part. Its answer needs its own question.`)
+          OPS.answer(s, { question: q.id, text: a.text, reason: a.reason, said })
+        }
+      } finally { delete s.granted }
+      return true
+    }
     if (what === 'requirements') {
       if (!d.requirements) no('There is no list of requirements yet.')
       const bare = d.requirements.items.find(r => !r.questions.length)
@@ -504,9 +523,10 @@ const OPS = {
       direct(); d.requirements.confirmed = today()
     } else if (what === 'criteria') {
       if (!d.criteria) no('There are no criteria yet.')
+      const agreed = settled(d.criteria.items.map(c => c.question))
       const bare = d.criteria.items.find(c => !s.map.byId.get(c.question)?.answer)
-      if (bare) no(`Criterion ${bare.id} has no accepted answer any more. Record the criteria again.`)
-      direct(); d.criteria.confirmed = today()
+      if (bare) no(`${bare.question}, where criterion ${bare.id} belongs, has no accepted answer. Pass it in answers of this confirm.`)
+      agreed || direct(); d.criteria.confirmed = today()
     } else if (what === 'solution') {
       s.running()
       if (!d.solution) no('There is no whole solution yet.')
@@ -518,11 +538,12 @@ const OPS = {
     } else if (what === 'plan') {
       s.running()
       if (!d.plan || !d.solution?.confirmed) no('There is no plan for an agreed solution.')
+      const agreed = settled([d.plan.question])
+      if (!s.map.byId.get(d.plan.question)?.answer) no('The plan is not recorded as an answer. Pass it in answers of this confirm.')
       if (s.map.open.length) no('The map has open questions.')
-      if (!s.map.byId.get(d.plan.question)?.answer) no('The plan has no accepted answer any more. Record it again.')
       const known = new Set(needs(s.map).map(n => n.id)), given = new Set(d.plan.parts.flatMap(p => p.gives))
       if ([...known].some(k => !given.has(k)) || [...given].some(k => !known.has(k))) no('The solution changed, the plan must be recorded again.')
-      direct(); d.plan.confirmed = today()
+      agreed || direct(); d.plan.confirmed = today()
     } else if (what === 'brief') {
       const left = unfinished(s.map)
       if (left.length && !d.stopped) no('The brief is not complete: ' + left.join('; ') + '. If the person wants to stop earlier, use stop.')

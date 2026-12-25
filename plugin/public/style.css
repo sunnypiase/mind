@@ -53,9 +53,10 @@ main { flex: 1; position: relative; min-height: 0; background: #f8f9fc }
 #edges .crossing { stroke: var(--zone); stroke-width: 4 }
 #edges .back { stroke-dasharray: 10 9 }
 #edges .tip { fill: var(--zone); stroke: none }
-.zone-title { position: absolute; color: var(--ink); font-size: min(calc(20px / var(--zoom, 1)), var(--most)); line-height: 1.2; pointer-events: none }
+.zone-title { position: absolute; color: var(--ink); font-size: min(calc(20px / var(--zoom, 1)), var(--most), var(--low)); line-height: 1.2; pointer-events: none }
 .zone-title strong { display: block; white-space: nowrap; letter-spacing: -.02em }
 .zone-title span { display: block; font-size: .55em; margin-top: .3em }
+.far .zone-title { font-size: min(calc(20px / var(--zoom, 1)), var(--most)) }
 .far .zone-title span { display: none }
 .stages { position:absolute; top:12px; left:50%; transform:translateX(-50%); display:flex; background:#fff; border:1px solid var(--line); padding:3px; border-radius:12px; box-shadow:var(--shadow); max-width:97%; overflow:auto }
 .stages button { font-size:13px; white-space:nowrap; padding:6px 11px }

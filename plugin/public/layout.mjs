@@ -135,7 +135,7 @@ function zoned(plane, tree, gap, edges) {
     const marker = shape('marker', { id: 'arrow' + stage, viewBox: '0 0 8 8', refX: 7, refY: 4, markerWidth: 5, markerHeight: 5, orient: 'auto' }, defs)
     shape('path', { d: 'M0 0L8 4L0 8Z', class: 'tip', 'data-stage': stage }, marker)
     const title = titles[stage]
-    title.style.cssText = `left:${x + 40}px;top:${head * .14}px;width:${zone.width - 70}px;--most:${Math.floor(Math.min((zone.width - 70) / 8.4, head * .4))}px`
+    title.style.cssText = `left:${x + 40}px;top:${head * .14}px;width:${zone.width - 70}px;--most:${Math.floor(Math.min((zone.width - 70) / 8.4, head * .4))}px;--low:${Math.floor(head * .24)}px`
     x += zone.width
   })
 

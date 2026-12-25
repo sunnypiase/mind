@@ -15,12 +15,12 @@ function upcoming(map) {
   if (!d.intent && early) return
   if (!d.intent) return 'retell the situation and propose the intent (ask intent).'
   if (!d.requirements?.confirmed) return 'the requirements: record the list and confirm it (ask requirements). Questions of how each is met belong to stage 3 and may stay open.'
-  if (early) return
-  if (!d.criteria?.confirmed) return 'the acceptance criteria: agree on them in a stage 2 question, record and confirm them (ask criteria).'
+  if (early && !d.criteria) return
+  if (!d.criteria?.confirmed) return 'the acceptance criteria: discuss them in a stage 2 question, record them and confirm once for all (ask criteria, then confirm with answers).'
   if (map.open.some(q => q.stage === 2)) return
   if (!d.solution?.confirmed) return 'the whole solution: record what covers each requirement and criterion and confirm it (ask solution).'
-  if (map.open.length) return
-  if (!d.plan?.confirmed) return 'the implementation plan: agree on it in a stage 4 question, record and confirm it (ask plan).'
+  if (map.open.some(q => q.id !== d.plan?.question)) return
+  if (!d.plan?.confirmed) return 'the implementation plan: discuss it in a stage 4 question, record it and confirm once for all (ask plan, then confirm with answers).'
 }
 
 export function status(map, file) {

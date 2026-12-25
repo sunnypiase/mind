@@ -19,7 +19,7 @@ async function page(file) {
 }
 const str = description => ({ type: 'string', description })
 const ids = description => ({ type: 'array', items: { type: 'string' }, description })
-const map = str('Map name. May be left out when the project has only one map.')
+const map = str('Map name. By default the only map of the project, or the one this chat works on.')
 
 const tools = {
   new_map: {
@@ -53,7 +53,7 @@ ${Object.values(USAGE).join('\n')}`,
       stage: { type: 'integer', enum: [1, 2, 3, 4], description: '1 how the task arose and what the problem is. 2 the result as a whole and how it will be accepted. 3 what the person will get, do or see, and how it behaves. 4 how to build it' },
       basis: str('Why the question arose'), text: str('Text of the card or of the recorded part'), reason: str('Why this answer, or why the intent changed'),
       said: str("Exact quote from the person's last message, with any reservation they made"), why: str('Explanation, for flag, keep, reopen_solution, dismiss_review'),
-      what: str('For confirm'), kind: str('For flag: conflict or outdated'), priority: { type: 'string', enum: ['blocker', 'costly'] }, source: str('For a fact'), ref: str('Temporary name of the new node inside this batch'),
+      what: str('For confirm'), answers: { type: 'array', items: { type: 'object' }, description: 'For confirm of criteria or plan' }, kind: str('For flag: conflict or outdated'), priority: { type: 'string', enum: ['blocker', 'costly'] }, source: str('For a fact'), ref: str('Temporary name of the new node inside this batch'),
       keep: ids('Shared nodes that stay'), questions: { type: 'array', items: { type: 'object' }, description: 'For replace' }, items: { type: 'array', items: { type: 'object' }, description: 'For requirements and criteria' },
       example: str('For criteria'), problem: str('For intent'), covers: { type: 'object', description: 'For solution and summary' }, parts: { type: 'array', items: { type: 'object' }, description: 'For plan' },
       risks: { description: 'A list for plan, an object by question id for stop' }, without_review: str('For summary: words of the person') } } } }, required: ['ops'],

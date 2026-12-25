@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { discussion } from './helpers.mjs'
 import { ancestors, contextText, packet, parseMap, phase, queue, waits, LINKS } from '../plugin/public/model.mjs'
-import { create, hashOf, impact, read, recordReview, reviewState, unfinished } from '../plugin/lib/engine.mjs'
+import { create, hashOf, impact, locate, read, recordReview, reviewState, unfinished } from '../plugin/lib/engine.mjs'
 import { status } from '../plugin/lib/state.mjs'
 import { brief } from '../plugin/lib/brief.mjs'
 import { heard } from '../plugin/lib/journal.mjs'
@@ -396,6 +396,8 @@ test('q58 q59: one JSON file per task, existing work is never replaced, a bad ba
   assert.ok(t.file.endsWith(join('mind', 'reports.mind.json')))
   heard(t.project, 's', 'a new idea')
   throws(() => create(t.project, 'reports', 'a new idea'), /already exists/)
+  create(t.project, 'second', 'a new idea')
+  assert.ok(locate(t.project).endsWith('second.mind.json'))
   throws(() => create(t.project, 'another', 'retold by the agent'), /in the person's words/)
   const before = readFileSync(t.file, 'utf8')
   throws(() => t.do({ op: 'add_question', from: ['intent'], stage: 1, basis: 'b', text: 't' }, { op: 'add_question', from: ['q99'], stage: 1, basis: 'b', text: 't' }), /Operation 2.*was not changed/)
@@ -414,11 +416,27 @@ test('q60: criteria are checked from four sides and on an example', () => {
   const t = discussion(); t.intent()
   const c = t.question('intent', 2)
   const items = ['problem', 'visible', 'failure', 'mustNot'].map(side => ({ text: 'C', side, question: c }))
-  throws(() => t.do({ op: 'criteria', items, example: 'E' }), /is still open/)
-  t.accept(c)
   throws(() => t.do({ op: 'criteria', items: items.slice(0, 2), example: 'E' }), /failing cases; what the result must not do/)
   throws(() => t.do({ op: 'criteria', items }), /example/)
   t.do({ op: 'criteria', items, example: 'E' })
+  // One ordinary "yes" accepts the criteria and the answer they are recorded in.
+  t.ask('criteria'); t.say('yes')
+  const op = { op: 'confirm', what: 'criteria', said: 'yes' }, other = t.map.byId.get('q1').id
+  throws(() => t.do(op), /no accepted answer/)
+  throws(() => t.do({ ...op, answers: [{ question: other, text: 'x', reason: 'y' }] }), /does not hold this part/)
+  t.do({ ...op, answers: [{ question: c, text: 'All four conditions', reason: 'They cover every side' }] })
+  assert.ok(t.map.data.criteria.confirmed && t.node(c).answer.item.said === 'yes')
+})
+
+test('q36: new words that contradict an accepted answer stop the discussion', () => {
+  const t = discussion(), q = t.question('intent', 1), a = t.accept(q), open = t.question('intent', 1)
+  throws(() => t.do({ op: 'flag', kind: 'conflict', ids: [a], why: 'W' }), /new words/)
+  t.say('no, everyone sees the reports')
+  throws(() => t.do({ op: 'flag', kind: 'conflict', ids: [a], why: 'W', said: 'nobody sees them' }), /not in the person's last message/)
+  t.do({ op: 'flag', kind: 'conflict', ids: [a], why: 'W', said: 'everyone sees the reports' })
+  throws(() => t.accept(open), /is paused/)
+  t.accept(q, 'Everyone sees them')
+  assert.equal(t.map.issues.length, 0)
 })
 
 test('the Mind map itself loads, every decision is there', () => {

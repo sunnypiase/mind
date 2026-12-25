@@ -57,6 +57,10 @@ export function working(project, file, changes = {}) {
   journal.sessions = Object.fromEntries(recent)
   save(project, journal)
 }
+export function workingOn(project) {
+  const { sessions, active } = readJournal(project)
+  return sessions[active]?.file
+}
 export const sessionState = (project, session) => readJournal(project).sessions[session]
 
 const plain = text => text.toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '').replace(/[«»"'“”„‘’`*_]/g, '').replace(/\s+/g, ' ').trim()
