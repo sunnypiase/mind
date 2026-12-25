@@ -130,7 +130,7 @@ class Session {
     return n
   }
   newId(letter) {
-    return letter + (Math.max(0, ...this.data.nodes.filter(n => n.id[0] === letter).map(n => +n.id.slice(1))) + 1)
+    return letter + (Math.max(this.data.used?.[letter] ?? 0, ...this.data.nodes.filter(n => n.id[0] === letter).map(n => +n.id.slice(1))) + 1)
   }
 
   // A decision belongs to the human. The engine demands their own words from the
@@ -227,6 +227,8 @@ class Session {
     const stage = Math.min(...[...gone].map(n => n.stage))
     const names = [...gone].map(n => n.id)
     this.outdate([...parents, ...shared])
+    // A deleted id is never given to another card: old links would lead to it.
+    for (const id of names) (this.data.used ??= {})[id[0]] = Math.max(this.data.used[id[0]] ?? 0, +id.slice(1))
     this.data.nodes = this.data.nodes.filter(n => !names.includes(n.id))
     for (const n of this.data.nodes) n.from = n.from.filter(id => !names.includes(id))
     this.unask(...names, ...names.map(id => 'summary:' + id))
@@ -278,7 +280,8 @@ const OPS = {
     const id = s.newId('f')
     s.data.nodes.push({ id, type: 'fact', from: bases(op).map(v => s.node(v).id), text: text(op.text, 'text'), source: source(s, op.source) })
     if (op.ref) s.refs.set(op.ref, id)
-    s.touched(id)
+    s.sync()
+    s.mark(id)
     return `Fact ${id} added.`
   },
   // A first answer or a correction of an earlier one.
@@ -319,10 +322,19 @@ const OPS = {
     if (op.text || op.basis) s.unask(n.id)
     for (const k of keys) n.item[k] = k === 'from' ? bases(op).map(v => s.node(v).id) : k === 'source' ? source(s, op.source) : k === 'stage' ? op.stage : text(op[k], k)
     if (n.item.issue?.kind === 'recheck') delete n.item.issue
+    // Explaining a card better or linking it more precisely decides nothing new, so
+    // what the person has confirmed stays. Only a branch that gains the card changes.
+    if (!keys.some(k => ['text', 'stage'].includes(k))) {
+      const old = new Set(n.parents.map(p => p.id))
+      s.sync()
+      s.mark(n.id)
+      s.outdate(s.map.byId.get(n.id).parents.filter(p => !old.has(p.id)))
+      return `${n.id} refined.`
+    }
     const before = n.stage
     s.touched(n.id)
     s.unconfirm(before)
-    if (n.type === 'answer' || keys.every(k => ['stage', 'priority'].includes(k))) return `${n.id} refined.`
+    if (keys.every(k => ['stage', 'priority'].includes(k))) return `${n.id} refined.`
     const fresh = s.map.byId.get(n.id)
     const hit = s.recheck(descendants(fresh), `The basis ${n.id} changed.`)
     return `${n.id} refined.` + (hit.length ? ' Recheck the dependent nodes: ' + hit.map(x => x.id).join(', ') + '.' : '')
@@ -588,7 +600,7 @@ export function unfinished(map) {
 }
 
 // Name the one thing the human is about to be asked. This ends a step.
-export function ask(project, file, { target, why, said }) {
+export function ask(project, file, { target, why, said, without_review }) {
   const s = new Session(project, file)
   text(why, 'why')
   if (/^[qaf]\d+$/.test(target)) {
@@ -603,6 +615,9 @@ export function ask(project, file, { target, why, said }) {
   } else if (/^summary:q\d+$/.test(target)) s.node(target.slice(8), 'question')
   else if (['requirements', 'criteria', 'solution', 'plan'].includes(target)) {
     if (!s.data[target]) no(`Nothing to confirm: record ${target} with edit first.`)
+    // Fixing a card after the person has agreed would make them agree again.
+    const unread = s.map.nodes.filter(n => ['none', 'remark'].includes(reviewState(s.map, n)))
+    if (unread.length && !without_review) no('Finish the independent review before the person confirms anything: ' + unread.map(n => n.id).join(', ') + '. If the reader does not work, say so in without_review.')
   } else if (target === 'brief') {
     const left = unfinished(s.map)
     if (left.length && !s.data.stopped) no('The brief is not complete: ' + left.join('; ') + '.')

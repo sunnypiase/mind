@@ -318,10 +318,31 @@ test('q48 q50: a closed branch is summed up before the discussion moves on', () 
   assert.equal(next(), undefined)
 })
 
+test('q48 q53: a better explanation or a fact keeps what was confirmed, a new meaning does not', () => {
+  const t = discussion(), { q, a } = t.plan()
+  t.summarize(q)
+  t.do({ op: 'revise', id: q, basis: 'Explained better.' }, { op: 'revise', id: a, reason: 'More precisely' },
+    { op: 'add_fact', from: [a], text: 'F', source: 'https://example.com' })
+  const d = t.map.data
+  assert.ok([d.criteria, d.solution, d.plan].every(x => x.confirmed) && t.node(q).item.confirmed)
+  assert.equal(t.map.issues.length, 0)
+  // The card is read again before the next part is confirmed, not after.
+  throws(() => t.ask('plan'), /independent review/)
+  t.ask('plan', { without_review: 'The reader is not installed' })
+  t.accept(q, 'Differently')
+  assert.ok(!t.map.data.solution.confirmed && !t.map.data.plan.confirmed && !t.node(q).item.confirmed)
+})
+
+test('q28: a deleted id is never given to another card', () => {
+  const t = discussion(), q = t.question('intent', 1)
+  t.say('delete this question for good'); t.do({ op: 'delete', ids: [q], said: 'delete this question for good' })
+  assert.notEqual(t.question('intent', 1), q)
+})
+
 test('q48: a yes does not confirm what was changed after the question', () => {
   const t = discussion(), { q, a } = t.solution()
   t.do({ op: 'reopen_solution', why: 'One more look' })
-  t.ask('solution'); t.say('yes, but clients see them too')
+  t.reviewed(); t.ask('solution'); t.say('yes, but clients see them too')
   const said = 'yes, but clients see them too'
   t.do({ op: 'answer', question: q, text: 'The team and the clients', reason: 'Clients too', said })
   throws(() => t.do({ op: 'confirm', what: 'solution', said }), /call ask with target/)
@@ -342,7 +363,7 @@ test('q9 q60: criteria need a new confirmation when their answer changes at any 
   // q41: a requirement that lost its last question is not confirmed any more.
   t.say('delete this question for good'); t.do({ op: 'delete', ids: [q], said: 'delete this question for good' })
   assert.ok(!t.map.data.requirements.confirmed)
-  t.ask('requirements'); t.say('yes')
+  t.reviewed(); t.ask('requirements'); t.say('yes')
   throws(() => t.do({ op: 'confirm', what: 'requirements', said: 'yes' }), /No question works out r1/)
 })
 
@@ -420,7 +441,7 @@ test('q60: criteria are checked from four sides and on an example', () => {
   throws(() => t.do({ op: 'criteria', items }), /example/)
   t.do({ op: 'criteria', items, example: 'E' })
   // One ordinary "yes" accepts the criteria and the answer they are recorded in.
-  t.ask('criteria'); t.say('yes')
+  t.reviewed(); t.ask('criteria'); t.say('yes')
   const op = { op: 'confirm', what: 'criteria', said: 'yes' }, other = t.map.byId.get('q1').id
   throws(() => t.do(op), /no accepted answer/)
   throws(() => t.do({ ...op, answers: [{ question: other, text: 'x', reason: 'y' }] }), /does not hold this part/)

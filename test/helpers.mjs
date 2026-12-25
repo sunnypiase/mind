@@ -34,7 +34,7 @@ export function discussion(request = 'aga aga, I want the team to have reports')
       t.do({ op: 'answer', question, text, reason: 'The person decided so', said })
       return t.node(question).answer.id
     },
-    agree: (what, op) => { t.ask(what); say('yes'); t.do({ said: 'yes', ...op }) },
+    agree: (what, op) => { t.reviewed(); t.ask(what); say('yes'); t.do({ said: 'yes', ...op }) },
     // Mark cards as read by the independent reader without starting one.
     reviewed: () => { const m = t.map; for (const n of m.nodes) engine.recordReview(project, file, n.id, engine.hashOf(m, n), { by: 'claude', verdict: 'ok' }) },
     intent: () => {

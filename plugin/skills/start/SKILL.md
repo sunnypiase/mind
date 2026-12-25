@@ -43,7 +43,7 @@ The person makes the decisions. You research, propose and check.
 - **A question** follows from what is already on the map. `basis` explains why it arose, `text` is the question itself. If it has several bases, list them all in `from`: they are needed together.
 - Write a card so that it is clear to someone who took no part in the conversation and sees only the path from the intent to it. They see neither other branches nor the conversation. If a premise is missing, add a link or an intermediate question.
 - Do not hide an unaccepted decision inside a question. First the need, then the question of how to meet it, then the answer that introduces and explains the method. Only after that can other cards rely on it.
-- **An answer** is the person's decision, `reason` is why exactly this one was chosen. If you do not know why, ask.
+- **An answer** is the person's decision, `reason` is why exactly this one was chosen. Take the reason only from what the person said or from decisions already on the map. If neither holds one, ask; never make one up.
 - **A fact** is verified information with a source the person can open. To gather context, study the code, documents and the web yourself, and do not put questions to yourself on the map. Attach a fact to what you were researching, and a chain of facts to one another. How the system works now does not mean it must stay that way.
 - Add all justified questions you can already see at once, but discuss them one at a time. `priority: blocker` means others cannot be worked out without this answer, `costly` means a mistake is expensive to fix.
 - Do not break things down further when different ways would suit the person equally. The implementer will decide that.

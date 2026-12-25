@@ -20,7 +20,7 @@ const FIELDS = {
   fact: { need: ['text', 'source'], may: [] },
 }
 const TOP = ['format', 'request', 'created', 'problem', 'intent', 'history', 'nodes', 'requirements', 'criteria',
-  'solution', 'plan', 'stopped', 'brief', 'current', 'step', 'intentReview']
+  'solution', 'plan', 'stopped', 'brief', 'current', 'step', 'intentReview', 'used']
 
 const filled = v => typeof v === 'string' && v.trim() !== ''
 
