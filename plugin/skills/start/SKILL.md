@@ -58,7 +58,7 @@ If your ideas of the result differ, put your understanding side by side with how
 
 **3. Solution.** What the person will get and be able to do. The boundary test: if a method can be replaced and nothing changes for the person, it is implementation, so leave that question for stage 4. When there are no open questions about the solution, record `solution`: what covers each requirement and each criterion. Retell the whole solution and ask the person to confirm it (`ask solution`).
 
-**4. Implementation.** The parts of the work in order: what each provides, what it depends on, how to check it. And the risks. Discuss a technical method only if the result, the risks or the order depend on it. Record it with `plan` for a stage 4 question, ask to confirm it (`ask plan`), then `confirm plan` with the answer to that question in `answers`. If the agreed behaviour cannot be provided, `reopen_solution` and return to the solution.
+**4. Implementation.** The parts of the work in order: what each provides, what it depends on, how to check it. And the risks. Discuss a technical method only if the result, the risks or the order depend on it. Record it with `plan` for a stage 4 question, ask to confirm it (`ask plan`), then `confirm plan` with the answer to that question in `answers`. The independent review does not read the plan, so compare its parts, checks and risks with the current answers yourself. If the agreed behaviour cannot be provided, `reopen_solution` and return to the solution.
 
 ## When a decision changes
 
@@ -69,7 +69,7 @@ If your ideas of the result differ, put your understanding side by side with how
 
 ## Summary and confirmation
 
-Do this as soon as a branch closes, before moving on to another part, so that the person sees its outcome on the map. When a branch has no open questions left, check it together with the whole map for gaps and contradictions. Then `summary`: the final answer to the initial question, taking every question of the branch into account. For each of them, name the fragment that conveys its answer. Build from the bottom up. Show the summary, ask whether it conveys the idea correctly (`ask summary:<id>`), and record `confirm`. If several summaries are ready, show them in one message and ask about them together (`ask` with `also`): one ordinary "yes" confirms them all. Silence, a new topic and consent to separate answers are not a confirmation. Every question that directly works out the intent needs a summary.
+Do this as soon as a branch closes, before moving on to another part, so that the person sees its outcome on the map. When a branch has no open questions left, check it together with the whole map for gaps and contradictions. Then `summary`: the final answer to the initial question, taking every question of the branch into account. For each of them, name the fragment that conveys its answer. Build from the bottom up. Show the summary, ask whether it conveys the idea correctly (`ask summary:<id>`), and record `confirm`. If several summaries are ready, show the text of each one in the same message, not one common retelling, and ask about them together (`ask` with `also`): one ordinary "yes" confirms them all. Silence, a new topic and consent to separate answers are not a confirmation. Every question that directly works out the intent needs a summary.
 
 ## The end
 

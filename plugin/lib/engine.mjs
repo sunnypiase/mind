@@ -309,12 +309,13 @@ const OPS = {
     if (op.ref) s.refs.set(op.ref, id)
     s.touched(id)
     if (!old || (old.text === value && old.item.reason === reason)) return `Answer ${id} accepted.`
+    const stale = old.item.reason === reason ? 'The reason is carried over from the earlier answer. Check that the person gave it and that it still explains the new choice, otherwise correct it with revise.' : []
     const fresh = s.map.byId.get(id)
     // The answer above was put together from its subquestions.
     const composed = s.map.byId.get(q.id).parents.filter(p => p.type === 'question' && p.answer).map(p => p.answer)
     const hit = s.recheck([...descendants(fresh), ...composed], `Answer ${id} changed.`)
     return [`Answer ${id} corrected.`, hit.length ? 'Recheck everything that relied on it: ' + hit.map(n => n.id).join(', ') + '. Tell the person what stays valid, what needs refining and what no longer makes sense.' : 'Nothing relied on it.',
-      'Compare the new answer with the rest of the map.']
+      'Compare the new answer with the rest of the map.'].concat(stale)
   },
   // Wording and links of a card. The meaning of a decision changes only through answer.
   revise(s, op) {
@@ -488,7 +489,7 @@ const OPS = {
     if (lost.length) no('The plan does not provide: ' + lost.join(', ') + '.')
     d.plan = { question: q.id, parts, risks: list(op.risks, 'risks').map(r => text(r, 'risk')) }
     s.unconfirm(3)
-    return 'Show the person the order of work and the risks and ask them to confirm.'
+    return 'First compare every part, check and risk with the answers now on the map: nothing may rely on an option the person rejected. Then show the order of work and the risks and ask the person to confirm.'
   },
   summary(s, op) {
     const q = s.node(op.id, 'question'), d = s.data

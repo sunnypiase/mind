@@ -354,6 +354,14 @@ test('q48: a better link keeps what was confirmed', () => {
   assert.ok(['criteria', 'solution', 'plan'].every(k => t.map.data[k].confirmed) && !t.map.issues.length && a)
 })
 
+test('q54: the brief gives a shared reason once', () => {
+  const t = discussion(), a = t.accept(t.question('intent', 1)), b = t.accept(t.question('intent', 1)), shared = t.accept(t.question([a, b], 1))
+  t.say('it saves us a whole day'); t.do({ op: 'answer', question: 'q3', text: 'Shared', reason: 'It saves a day', said: 'it saves us a whole day' })
+  const text = brief(t.map, 'reports')
+  assert.equal(text.split('It saves a day').length, 2)
+  assert.match(text, new RegExp(`Explained above: \\[${shared}\\]`))
+})
+
 test('q28: a deleted id is never given to another card', () => {
   const t = discussion(), q = t.question('intent', 1)
   t.say('delete this question for good'); t.do({ op: 'delete', ids: [q], said: 'delete this question for good' })

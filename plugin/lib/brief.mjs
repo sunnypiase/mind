@@ -28,15 +28,19 @@ export function brief(map, name) {
     if (ids.length) out.push(`- **${n.id}** is covered by ${ref(...ids)}`)
   }
   out.push('')
+  // Branches share decisions. Each reason is given once, in the first branch that holds it.
+  const told = new Set()
   for (const q of topQuestions(map)) {
     add(`### ${q.text} ${ref(q.id)}`)
     const nodes = order(branch(q))
     if (q.item.summary) add(q.item.summary.text + (q.item.confirmed ? '' : ' _(not confirmed yet)_'))
-    const answers = nodes.filter(n => n.type === 'answer')
+    const all = nodes.filter(n => n.type === 'answer'), answers = all.filter(a => !told.has(a)), before = all.filter(a => told.has(a))
+    answers.forEach(a => told.add(a))
     if (answers.length) {
       add(q.item.summary ? 'Why:' : 'Accepted answers:')
       add(...answers.map(a => `- ${q.item.summary ? '' : a.text + ' '}${a.item.reason} ${ref(a.id)}`))
     }
+    if (before.length) add(`Explained above: ${ref(...before.map(a => a.id))}`)
     const open = nodes.filter(n => n.type === 'question' && !n.answer)
     if (open.length) {
       add('Unresolved questions:')
