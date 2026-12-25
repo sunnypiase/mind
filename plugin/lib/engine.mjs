@@ -51,13 +51,48 @@ export function create(project, name, request) {
 }
 const SILENT = "The person's words were not recorded, so no decision can be accepted. This usually means the hooks of the Mind plugin are disabled."
 
+// What each operation takes. The agent sees these lines in the tool description
+// and again next to an error.
+export const USAGE = {
+  add_question: 'add_question {from[], stage 1-4, basis, text, priority?: blocker|costly, ref?}: all bases in from are needed together',
+  add_fact: 'add_fact {from[], text, source: https link or a path in the project, ref?}',
+  answer: 'answer {question, text, reason, said, ref?}: an accepted answer or its correction',
+  revise: 'revise {id, basis|text|reason|source|stage|priority|from[], said?}: refine the wording or the links, from replaces all links',
+  flag: 'flag {ids[], kind: conflict|outdated, why}: pause the discussion until the problem is resolved',
+  keep: 'keep {ids[], why, said?}: after a recheck the nodes stay valid. conflict and outdated need said',
+  delete: 'delete {ids[], keep?[], said}',
+  replace: 'replace {ids[], keep?[], questions[{from[], stage, basis, text}], said}: replace a disputed branch with open questions',
+  intent: 'intent {text, reason, problem, said}: agree on the intent or change it',
+  requirements: 'requirements {items[{text, kind: change|who|conditions|limits, questions[]}]}: the questions may still be open',
+  criteria: 'criteria {items[{text, side: problem|visible|failure|mustNot, question}], example}: every question already has an accepted answer',
+  solution: 'solution {text, covers: {r1: [ids of stage 3 answers], c1: [...]}}',
+  reopen_solution: 'reopen_solution {why}',
+  plan: 'plan {question, parts[{what, gives[r1, c1], after[p1], check}], risks[]}',
+  summary: 'summary {id, text, covers: {question id: exact fragment of the summary}, without_review?}',
+  confirm: 'confirm {what: requirements|criteria|solution|plan|brief|summary:<id>, said}: only after ask about the same thing',
+  dismiss_review: 'dismiss_review {id, why}',
+  stop: 'stop {said, risks: {question id: risk}}',
+}
+const TAKES = {
+  add_question: 'from stage basis text priority ref', add_fact: 'from text source ref', answer: 'question text reason said ref',
+  revise: 'id basis text reason source stage priority from said', flag: 'ids kind why', keep: 'ids why said', delete: 'ids keep said',
+  replace: 'ids keep questions said', intent: 'text reason problem said', requirements: 'items', criteria: 'items example',
+  solution: 'text covers', reopen_solution: 'why', plan: 'question parts risks', summary: 'id text covers without_review',
+  confirm: 'what said', dismiss_review: 'id why', stop: 'said risks',
+}
+function known(op, name) {
+  const odd = Object.keys(op).filter(k => k !== 'op' && !TAKES[name].split(' ').includes(k))
+  if (odd.length) no(`Unknown field: ${odd.join(', ')}.`)
+}
+
 export function edit(project, file, ops) {
   const s = new Session(project, file)
   const notes = list(ops, 'ops').flatMap((op, i) => {
     try {
       if (!Object.hasOwn(OPS, op?.op)) no('Unknown operation. Available: ' + Object.keys(OPS).join(', '))
+      known(op, op.op)
       return OPS[op.op](s, op) || []
-    } catch (e) { throw new Error(`Operation ${i + 1} (${op?.op}): ${e.message} The map was not changed.`) }
+    } catch (e) { throw new Error(`Operation ${i + 1} (${op?.op}): ${e.message} The map was not changed.${USAGE[op?.op] ? ' Usage: ' + USAGE[op.op] : ''}`) }
   })
   s.save()
   return { map: s.map, notes }
@@ -85,9 +120,9 @@ class Session {
     writeAtomic(this.file, JSON.stringify(this.data, null, 2) + '\n')
     working(this.project, this.file, { changed: true })
   }
-  id(v) { return this.refs.get(v) || v }
+  id(v) { return this.refs.get(v) || (['root', 'request'].includes(v) ? 'intent' : v) }
   node(v, type) {
-    const n = this.map.byId.get(this.id(v)) || no(`There is no node "${v}" on the map.`)
+    const n = this.map.byId.get(this.id(v)) || no(`There is no node "${v}" on the map. The root has the id "intent", the others are ${[...this.map.byId.keys()].filter(k => k !== 'intent').slice(-12).join(', ') || 'not there yet'}.`)
     if (type && n.type !== type) no(`${n.id} has type ${LABELS[n.type]}, but ${LABELS[type]} is needed.`)
     return n
   }
@@ -108,6 +143,15 @@ class Session {
     if (direct) delete this.data.current
     return said.trim()
   }
+  // Agreement on a whole part counts only as a reply to the question about it.
+  agreed(said, target) {
+    const asked = this.data.current
+    if (asked?.target !== target || asked.message === lastMessage(this.project)?.id)
+      no(`Show the person the current version, call ask with target "${target}" and wait for their reply. Anything said before that is not a confirmation of it.`)
+    return this.decided(said, target)
+  }
+  // What was asked about has changed since, so a "yes" no longer fits it.
+  unask(...targets) { if (targets.includes(this.data.current?.target)) delete this.data.current }
   running() {
     if (this.map.issues.length) no('The discussion is paused until these issues are resolved: ' + this.map.issues.map(n => `${n.id} (${ISSUES[n.item.issue.kind].toLowerCase()})`).join(', ') + '.')
   }
@@ -123,6 +167,8 @@ class Session {
     const n = this.map.byId.get(id)
     if (n) this.outdate([n])
     this.unconfirm(stage ?? n?.stage ?? 0)
+    const q = n?.type === 'answer' ? n.parents[0].id : id
+    if (this.data.criteria?.items.some(c => c.question === q)) this.unconfirm(1)
   }
   outdate(nodes) {
     const seen = new Set()
@@ -132,6 +178,7 @@ class Session {
       if (n.type === 'question') {
         if (n.item.summary) { delete n.item.summary; n.item.resummarize = true }
         delete n.item.confirmed
+        this.unask('summary:' + n.id)
       }
       n.parents.forEach(up)
     }
@@ -139,6 +186,7 @@ class Session {
   }
   unconfirm(stage) {
     const d = this.data
+    this.unask('brief', 'plan', ...(stage <= 2 ? ['solution'] : []), ...(stage <= 1 ? ['criteria'] : []))
     if (stage <= 1 && d.criteria) delete d.criteria.confirmed
     if (stage <= 2 && d.solution) delete d.solution.confirmed
     if (d.plan) delete d.plan.confirmed
@@ -153,9 +201,9 @@ class Session {
   }
   addQuestion(op) {
     const stage = STAGES[op.stage - 1] ? op.stage : no('Set the stage of the question: 1 research, 2 intent, 3 solution, 4 implementation.')
-    if (op.priority && !['blocker', 'costly'].includes(op.priority)) no('priority is blocker or costly.')
+    priority(op)
     const id = this.newId('q')
-    this.data.nodes.push({ id, type: 'question', stage, from: list(op.from, 'from').map(v => this.node(v).id),
+    this.data.nodes.push({ id, type: 'question', stage, from: bases(op).map(v => this.node(v).id),
       basis: text(op.basis, 'basis'), text: text(op.text, 'text'), ...(op.priority && { priority: op.priority }) })
     if (op.ref) this.refs.set(op.ref, id)
     this.touched(id)
@@ -177,8 +225,9 @@ class Session {
     this.outdate([...parents, ...shared])
     this.data.nodes = this.data.nodes.filter(n => !names.includes(n.id))
     for (const n of this.data.nodes) n.from = n.from.filter(id => !names.includes(id))
-    if (this.data.current && names.includes(this.data.current.target)) delete this.data.current
+    this.unask(...names, ...names.map(id => 'summary:' + id))
     for (const r of this.data.requirements?.items || []) r.questions = r.questions.filter(id => !names.includes(id))
+    if (this.data.requirements?.items.some(r => !r.questions.length)) delete this.data.requirements.confirmed
     if (this.data.step) this.data.step.changed = this.data.step.changed.filter(id => !names.includes(id))
     if (names.includes(this.data.step?.last)) this.data.step.last = this.data.step.changed.at(-1) ?? null
     this.sync()
@@ -212,6 +261,9 @@ function source(s, value) {
   return inside.replaceAll('\\', '/') + ref.slice(local.length)
 }
 
+const bases = op => Array.isArray(op.from) && op.from.length ? op.from : no('from lists the ids of the nodes the card follows from. The root of every map has the id "intent", also before the intent is agreed.')
+const priority = op => { if (op.priority && !['blocker', 'costly'].includes(op.priority)) no('priority is blocker or costly.') }
+
 const OPS = {
   add_question(s, op) {
     s.running()
@@ -220,7 +272,7 @@ const OPS = {
   },
   add_fact(s, op) {
     const id = s.newId('f')
-    s.data.nodes.push({ id, type: 'fact', from: list(op.from, 'from').map(v => s.node(v).id), text: text(op.text, 'text'), source: source(s, op.source) })
+    s.data.nodes.push({ id, type: 'fact', from: bases(op).map(v => s.node(v).id), text: text(op.text, 'text'), source: source(s, op.source) })
     if (op.ref) s.refs.set(op.ref, id)
     s.touched(id)
     return `Fact ${id} added.`
@@ -258,8 +310,10 @@ const OPS = {
     const keys = Object.keys(op).filter(k => !['op', 'id', 'said'].includes(k))
     const wrong = keys.find(k => !allowed.includes(k))
     if (wrong || !keys.length) no(`Fields of ${n.id} that can be changed: ${allowed.join(', ')}.`)
+    priority(op)
     if (n.type === 'question' && n.answer && op.text) s.decided(op.said, n.id)
-    for (const k of keys) n.item[k] = k === 'from' ? list(op.from, 'from').map(v => s.node(v).id) : k === 'source' ? source(s, op.source) : k === 'stage' ? op.stage : text(op[k], k)
+    if (op.text || op.basis) s.unask(n.id)
+    for (const k of keys) n.item[k] = k === 'from' ? bases(op).map(v => s.node(v).id) : k === 'source' ? source(s, op.source) : k === 'stage' ? op.stage : text(op[k], k)
     if (n.item.issue?.kind === 'recheck') delete n.item.issue
     const before = n.stage
     s.touched(n.id)
@@ -323,7 +377,7 @@ const OPS = {
       if (!s.map.questions.some(q => q.stage === 0)) no('First research how the task arose, what the problem is and why changes are needed.')
       text(op.problem, 'problem')
     } else if (d.intent.text === value) no('The wording has not changed.')
-    s.decided(op.said, 'intent')
+    first ? s.agreed(op.said, 'intent') : s.decided(op.said, 'intent')
     d.intent = { text: value, agreed: today() }
     if (op.problem) d.problem = text(op.problem, 'problem')
     d.history.push({ text: value, reason, date: today() })
@@ -343,6 +397,7 @@ const OPS = {
       return { id: 'r' + (i + 1), text: text(r.text, 'text'), kind: r.kind, questions }
     })
     s.data.requirements = { items }
+    s.unask('requirements')
     s.unconfirm(2)
     const absent = Object.keys(KINDS).filter(k => !items.some(r => r.kind === k)).map(k => KINDS[k].toLowerCase())
     return 'Show the person the list of requirements and ask what is missing.' + (absent.length ? ` The list does not say: ${absent.join(', ')}.` : '')
@@ -358,7 +413,7 @@ const OPS = {
     const absent = Object.keys(SIDES).filter(k => !items.some(c => c.side === k))
     if (absent.length) no('Criteria must be checked from four sides. Missing: ' + absent.map(k => SIDES[k].toLowerCase()).join('; ') + '.')
     s.data.criteria = { items, example: text(op.example, 'example') }
-    s.unconfirm(2)
+    s.unconfirm(1)
     return 'Describe a finished result using this example and ask whether the person would accept it. Every reason to refuse refines the criteria.'
   },
   solution(s, op) {
@@ -375,13 +430,13 @@ const OPS = {
       if (!ids?.length) { missing.push(`${need.id} "${need.text}"`); continue }
       covers[need.id] = ids.map(v => {
         const n = s.node(v, 'answer')
-        if (n.stage !== 2) no(`${n.id} does not belong to the solution.`)
+        if (n.stage !== 2) no(`${n.id} belongs to stage ${n.stage + 1}, but the solution consists of stage 3 answers. If its question is about what the person will get or do, move it with revise {id: "${n.parents[0].id}", stage: 3}.`)
         return n.id
       })
     }
     if (missing.length) no('It is unclear what in the solution covers: ' + missing.join('; ') + '.')
     d.solution = { text: text(op.text, 'text'), covers }
-    s.unconfirm(3)
+    s.unconfirm(2)
     return 'Retell the whole solution to the person and ask them to confirm it.'
   },
   reopen_solution(s, op) {
@@ -407,11 +462,11 @@ const OPS = {
     const lost = [...known].filter(k => !given.has(k))
     if (lost.length) no('The plan does not provide: ' + lost.join(', ') + '.')
     d.plan = { question: q.id, parts, risks: list(op.risks, 'risks').map(r => text(r, 'risk')) }
-    delete d.brief
+    s.unconfirm(3)
     return 'Show the person the order of work and the risks and ask them to confirm.'
   },
   summary(s, op) {
-    const q = s.node(op.id, 'question')
+    const q = s.node(op.id, 'question'), d = s.data
     s.running()
     const open = branchOpen(q)
     if (open.length) no('The branch has open questions: ' + open.map(shown).join('; ') + '.')
@@ -431,6 +486,8 @@ const OPS = {
     q.item.summary = { text: value, date: today() }
     delete q.item.resummarize
     delete q.item.confirmed
+    s.unask('summary:' + q.id, 'brief')
+    delete d.brief
     s.mark(q.id)
     s.outdate(q.parents.filter(p => p.type !== 'intent'))
     s.sync()
@@ -439,12 +496,16 @@ const OPS = {
   // Silence, a change of topic or consent to separate answers is not a confirmation.
   confirm(s, op) {
     const d = s.data, what = op.what
-    const direct = () => s.decided(op.said, what)
+    const direct = () => s.agreed(op.said, what)
     if (what === 'requirements') {
       if (!d.requirements) no('There is no list of requirements yet.')
+      const bare = d.requirements.items.find(r => !r.questions.length)
+      if (bare) no(`No question works out ${bare.id} any more. Record the requirements again.`)
       direct(); d.requirements.confirmed = today()
     } else if (what === 'criteria') {
       if (!d.criteria) no('There are no criteria yet.')
+      const bare = d.criteria.items.find(c => !s.map.byId.get(c.question)?.answer)
+      if (bare) no(`Criterion ${bare.id} has no accepted answer any more. Record the criteria again.`)
       direct(); d.criteria.confirmed = today()
     } else if (what === 'solution') {
       s.running()
@@ -458,6 +519,7 @@ const OPS = {
       s.running()
       if (!d.plan || !d.solution?.confirmed) no('There is no plan for an agreed solution.')
       if (s.map.open.length) no('The map has open questions.')
+      if (!s.map.byId.get(d.plan.question)?.answer) no('The plan has no accepted answer any more. Record it again.')
       const known = new Set(needs(s.map).map(n => n.id)), given = new Set(d.plan.parts.flatMap(p => p.gives))
       if ([...known].some(k => !given.has(k)) || [...given].some(k => !known.has(k))) no('The solution changed, the plan must be recorded again.')
       direct(); d.plan.confirmed = today()
@@ -518,7 +580,16 @@ export function ask(project, file, { target, why, said }) {
       }
     }
   } else if (/^summary:q\d+$/.test(target)) s.node(target.slice(8), 'question')
-  else if (!['intent', 'requirements', 'criteria', 'solution', 'plan', 'brief', 'stop'].includes(target))
+  else if (['requirements', 'criteria', 'solution', 'plan'].includes(target)) {
+    if (!s.data[target]) no(`Nothing to confirm: record ${target} with edit first.`)
+  } else if (target === 'brief') {
+    const left = unfinished(s.map)
+    if (left.length && !s.data.stopped) no('The brief is not complete: ' + left.join('; ') + '.')
+  } else if (target === 'intent' && !s.data.intent) {
+    const left = s.map.open.filter(q => q.stage === 0)
+    if (left.length || !s.map.questions.length) no('The research is not finished' + (left.length ? ', open questions: ' + left.map(shown).join('; ') : '') + '.')
+  }
+  else if (!['intent', 'stop'].includes(target))
     no('target is a node id, summary:<id>, intent, requirements, criteria, solution, plan, brief or stop.')
   // Choosing another direction is a decision too.
   if (said) s.decided(said, target)

@@ -49,6 +49,16 @@ test('q31: words picked from a list count as the human speaking, system notes do
 test('q31: typographic quotes, accents and case do not break an exact quote', () => {
   assert.ok(quoted('Well, I don’t want a new “café” app', "i don't want a new \"cafe\" app"))
   assert.ok(!quoted('I want an app', 'I want a new app'))
+  assert.ok(!quoted('It was yesterday', 'yes') && !quoted('I know', 'no') && quoted('Know what? No!', 'no'))
+})
+
+test('q31: chats in one project do not take each other for the person', () => {
+  const t = discussion(), q = t.question('intent', 1), op = { op: 'answer', question: q, text: 'T', reason: 'R', said: 'the reports are for everyone' }
+  hook(t, 'prompt', { prompt: 'the reports are for everyone' })
+  hook(t, 'prompt', { prompt: 'something else entirely', session_id: 'other' })
+  assert.throws(() => t.do(op), /not in the person's last message/)
+  assert.equal(hook(t, 'tool', {}), undefined)
+  t.do(op)
 })
 
 test('q59: a map is changed only through the engine', () => {
@@ -72,6 +82,11 @@ test('q47: a step cannot end between a change and the next question', () => {
   assert.equal(hook(t, 'stop', { stop_hook_active: true }), undefined)
   t.ask(q)
   assert.equal(hook(t, 'stop', {}), undefined)
+  // A correction after ask keeps the same question, so it is not put twice.
+  t.question('intent', 1)
+  assert.equal(hook(t, 'stop', {}), undefined)
+  t.do({ op: 'revise', id: q, text: 'Something else?' })
+  assert.equal(hook(t, 'stop', {}).decision, 'block')
 })
 
 test('a broken map or input never breaks the session', () => {

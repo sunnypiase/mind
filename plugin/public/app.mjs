@@ -258,6 +258,13 @@ function locate(c) {
   else cam.center(c.el)
   c.el.firstChild.focus({ preventScroll: true })
 }
+// The panel takes room, so the card is centered once more after it opens.
+function go(c) {
+  if (!c) return
+  locate(c)
+  select(c)
+  if (mode === 'graph') cam.center(c.el)
+}
 function change(to) {
   if (mode === to) return
   mode = to
@@ -272,7 +279,7 @@ $('outline').onclick = () => change('list')
 $('summary').onclick = () => change('document')
 narrow.addEventListener('change', () => { if (mode !== 'document') change(narrow.matches ? 'list' : 'graph') })
 matchMedia('(max-height: 820px)').addEventListener('change', () => { if (mode === 'graph') draw() })
-$('next').onclick = () => { const c = nextCard(); locate(c); select(c) }
+$('next').onclick = () => { go(nextCard()) }
 $('queue').onclick = () => find('open')
 $('changes').onclick = () => find('changed')
 $('fold').onclick = () => {
@@ -295,6 +302,8 @@ function sourceLink(source) {
   return a
 }
 function select(c) {
+  // An update of the map keeps the place where the person is reading.
+  const place = selected?.id === c.id ? $('panel').scrollTop : 0
   selected = c
   $('panel').hidden = false
   document.body.classList.add('panel')
@@ -344,11 +353,11 @@ function select(c) {
       const b = elem('button', 'origin' + (c.from.includes(o) ? ' direct' : ''))
       b.dataset.stage = o.stage
       b.append(elem('small', '', (o.caption || LABELS[o.type]) + (c.from.includes(o) ? ' · direct basis' : '')), o.text)
-      b.onclick = () => { locate(o); select(o) }
+      b.onclick = () => { go(o) }
       box.append(b)
     }
   }
-  $('panel').scrollTop = 0
+  $('panel').scrollTop = place
   trace()
 }
 const contextLine = x => `[${x.id}] ${LABELS[x.type]}: ${x.text}` + (x.item.reason ? `\nReason: ${x.item.reason}` : '')
@@ -370,7 +379,7 @@ function paper() {
       if (jump && cards.has(jump[1])) {
         const b = elem('button', 'jump', jump[1] === 'intent' ? 'on the map' : jump[1])
         b.title = cards.get(jump[1]).text
-        b.onclick = () => { const c = cards.get(jump[1]); locate(c); select(c) }
+        b.onclick = () => { const c = cards.get(jump[1]); go(c) }
         el.append(b)
       } else if (piece.startsWith('**')) el.append(elem('strong', '', piece.slice(2, -2)))
       else if (piece.startsWith('_(')) el.append(elem('em', '', piece.slice(1, -1)))
@@ -397,13 +406,13 @@ function results() {
   if (!map) return
   const term = $('query').value.trim().toLowerCase(), step = map.data.step
   const pool = filter === 'open' ? queue(map).map(q => cards.get(q.id)) : filter === 'changed' ? step.changed.toReversed().map(id => cards.get(id)).filter(Boolean) : [...cards.values()]
-  const found = pool.filter(c => [c.text, c.item.basis, c.item.reason, c.item.source, c.item.summary?.text].some(t => t?.toLowerCase().includes(term)))
+  const found = pool.filter(c => [c.id, c.text, c.item.basis, c.item.reason, c.item.source, c.item.summary?.text].some(t => t?.toLowerCase().includes(term)))
   $('results').replaceChildren(...found.map(c => {
     const b = elem('button', c.type)
     b.append(label(c))
     content(b, c)
     b.append(marks(c))
-    b.onclick = () => { $('finder').close(); locate(c); select(c) }
+    b.onclick = () => { $('finder').close(); go(c) }
     return b
   }))
   if (!found.length) $('results').append(elem('p', '', 'Nothing found'))
@@ -450,7 +459,7 @@ function load(text) {
   if ($('finder').open) results()
   if (!first) return
   const wanted = cards.get(location.hash.slice(1))
-  if (wanted) { locate(wanted); select(wanted) }
+  if (wanted) { go(wanted) }
   // A large map opens at the question under discussion, a small one as a whole.
   else if (mode === 'graph' && cam.zoom < .3 && currentId()) locate(cards.get(currentId()))
 }
@@ -471,7 +480,7 @@ async function refresh() {
   }
   setTimeout(refresh, document.hidden ? 4000 : 1000)
 }
-window.addEventListener('hashchange', () => { const c = cards.get(location.hash.slice(1)); if (c) { locate(c); select(c) } })
+window.addEventListener('hashchange', () => { const c = cards.get(location.hash.slice(1)); if (c) { go(c) } })
 if (embedded) {
   $('export').hidden = true
   load(embedded.textContent)

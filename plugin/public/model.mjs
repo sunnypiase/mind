@@ -132,8 +132,8 @@ export function ancestors(map, node) {
 }
 
 const formulations = map => map.data.intent
-  ? `Original request: ${map.data.request}\nIntent, agreed ${map.data.intent.agreed}: ${map.data.intent.text}`
-  : `Original request, the intent is not agreed yet: ${map.data.request}`
+  ? `Original request: ${map.data.request}\n[intent] Intent, agreed ${map.data.intent.agreed}: ${map.data.intent.text}`
+  : `[intent] Original request, the intent is not agreed yet: ${map.data.request}`
 
 export function describe(map, n) {
   if (n.type === 'intent') return formulations(map)

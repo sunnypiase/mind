@@ -5,10 +5,25 @@ import { SUFFIX, reviewState, unfinished } from './engine.mjs'
 
 const line = n => `${n.id} [stage ${n.stage + 1}] ${n.text}`
 
+// The queue holds questions. Between them whole parts have to be recorded and confirmed.
+function upcoming(map) {
+  const d = map.data, early = map.open.some(q => q.stage <= 1)
+  if (!map.questions.length) return 'the first research question, stage 1, from ["intent"].'
+  if (map.issues.length || !d.intent && early) return
+  if (!d.intent) return 'retell the situation and propose the intent (ask intent).'
+  if (!d.requirements?.confirmed) return 'the requirements: record the list and confirm it (ask requirements). Questions of how each is met belong to stage 3 and may stay open.'
+  if (early) return
+  if (!d.criteria?.confirmed) return 'the acceptance criteria: agree on them in a stage 2 question, record and confirm them (ask criteria).'
+  if (map.open.some(q => q.stage === 2)) return
+  if (!d.solution?.confirmed) return 'the whole solution: record what covers each requirement and criterion and confirm it (ask solution).'
+  if (map.open.length) return
+  if (!d.plan?.confirmed) return 'the implementation plan: agree on it in a stage 4 question, record and confirm it (ask plan).'
+}
+
 export function status(map, file) {
   const d = map.data, out = []
   out.push(`Map "${basename(file, SUFFIX)}". Stage ${phase(map) + 1} of 4: ${STAGES[phase(map)]}. Questions: ${map.questions.length}, open: ${map.open.length}.`)
-  out.push(d.intent ? `Intent (agreed ${d.intent.agreed}): ${d.intent.text}` : `Original request, the intent is not agreed yet: ${d.request}`)
+  out.push(d.intent ? `Intent (agreed ${d.intent.agreed}): ${d.intent.text}` : `Original request (root node, id "intent"), the intent is not agreed yet: ${d.request}`)
   if (d.current) out.push(`The person was asked about: ${d.current.target}${map.byId.get(d.current.target) ? ' "' + map.byId.get(d.current.target).text + '"' : ''}. Why this one: ${d.current.why}`)
   if (map.issues.length) {
     out.push('THE DISCUSSION IS PAUSED. Resolve first:')
@@ -20,6 +35,8 @@ export function status(map, file) {
   if (d.intent && !d.requirements) out.push('The requirements have not been drawn from the intent yet.')
   const ready = map.issues.length ? [] : topQuestions(map).filter(q => !branchOpen(q).length && (!q.item.summary || !q.item.confirmed))
   if (ready.length) out.push('Closed branches waiting for a summary or its confirmation: ' + ready.map(q => q.id + (q.item.summary ? ' (confirm)' : '')).join(', '))
+  const next = d.stopped ? undefined : upcoming(map)
+  if (next) out.push('Next: ' + next)
   const remarks = map.nodes.filter(n => reviewState(map, n) === 'remark')
   if (remarks.length) {
     out.push('Remarks of the independent review:')

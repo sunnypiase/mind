@@ -53,11 +53,14 @@ test('q8 q57: research ends in one intention, both wordings stay visible', () =>
   const op = { op: 'intent', text: 'A clear goal', reason: 'Understood', problem: 'Problem', said: 'yes, that is my whole idea' }
   t.say(op.said)
   throws(() => t.do(op), /First research/)
+  throws(() => t.ask('intent'), /research is not finished/)
   const q = t.question('intent', 1)
   t.say(op.said)
   throws(() => t.do(op), /research is not finished/)
   t.accept(q)
   t.say(op.said)
+  throws(() => t.do(op), /call ask with target "intent"/)
+  t.ask('intent'); t.say(op.said)
   t.do(op)
   assert.equal(t.map.data.request, 'aga aga, uhm bubub')
   assert.equal(t.map.root.text, 'A clear goal')
@@ -294,12 +297,54 @@ test('q48: a part is confirmed only by a direct answer about it', () => {
   t.do({ op: 'summary', id: q, text: 'Branch outcome.', covers: { [q]: 'Branch outcome' } })
   const op = { op: 'confirm', what: 'summary:' + q, said: 'yes' }
   t.say('yes')
-  throws(() => t.do(op), /short consent/)
+  throws(() => t.do(op), /call ask with target/)
+  t.say('I would rather have a blue button here')
+  throws(() => t.do({ ...op, said: 'I would rather have a blue button here' }), /call ask with target/)
   t.ask('summary:' + q); t.say('yes')
   t.do(op)
   assert.ok(t.node(q).item.confirmed)
   t.question(t.node(q).answer.id, 1)
   assert.ok(!t.node(q).item.confirmed)
+})
+
+test('q48: a yes does not confirm what was changed after the question', () => {
+  const t = discussion(), { q, a } = t.solution()
+  t.do({ op: 'reopen_solution', why: 'One more look' })
+  t.ask('solution'); t.say('yes, but clients see them too')
+  const said = 'yes, but clients see them too'
+  t.do({ op: 'answer', question: q, text: 'The team and the clients', reason: 'Clients too', said })
+  throws(() => t.do({ op: 'confirm', what: 'solution', said }), /call ask with target/)
+  throws(() => t.ask('plan'), /record plan/)
+  assert.ok(a)
+})
+
+test('q9 q60: criteria need a new confirmation when their answer changes at any stage', () => {
+  const t = discussion(); t.intent()
+  const c = t.question('intent', 3); t.accept(c)
+  const q = t.question('intent', 3)
+  t.do({ op: 'requirements', items: [{ text: 'Access', kind: 'change', questions: [q] }] })
+  t.agree('requirements', { op: 'confirm', what: 'requirements' })
+  t.do({ op: 'criteria', example: 'E', items: ['problem', 'visible', 'failure', 'mustNot'].map(side => ({ text: 'C', side, question: c })) })
+  t.agree('criteria', { op: 'confirm', what: 'criteria' })
+  t.accept(c, 'Differently')
+  assert.ok(!t.map.data.criteria.confirmed)
+  // q41: a requirement that lost its last question is not confirmed any more.
+  t.say('delete this question for good'); t.do({ op: 'delete', ids: [q], said: 'delete this question for good' })
+  assert.ok(!t.map.data.requirements.confirmed)
+  t.ask('requirements'); t.say('yes')
+  throws(() => t.do({ op: 'confirm', what: 'requirements', said: 'yes' }), /No question works out r1/)
+})
+
+test('q5 q6: an answer from another stage cannot make up the solution, the error says how to move it', () => {
+  const t = discussion(), { c } = t.solution()
+  throws(() => t.do({ op: 'solution', text: 'S', covers: Object.fromEntries(['r1', 'c1', 'c2', 'c3', 'c4'].map(k => [k, [t.node(c).answer.id]])) }), /stage: 3/)
+})
+
+test('an unknown field or operation is rejected together with the right usage', () => {
+  const t = discussion()
+  throws(() => t.do({ op: 'revise', node: 'q1', text: 'x' }), /Unknown field: node.*Usage: revise \{id/)
+  throws(() => t.do({ op: 'link' }), /Unknown operation. Available: add_question/)
+  assert.equal(t.node(t.question('root', 1)).item.from[0], 'intent')
 })
 
 test('q51: the first answer and the summary are kept separately', () => {
@@ -312,14 +357,13 @@ test('q51: the first answer and the summary are kept separately', () => {
 test('q9 q54 q63: the brief is complete, linked and confirmed as a whole', () => {
   const t = discussion(); t.plan()
   assert.match(unfinished(t.map).join(), /no confirmed summary/)
-  t.ask('brief'); t.say('yes')
-  throws(() => t.do({ op: 'confirm', what: 'brief', said: 'yes' }), /is not complete/)
+  throws(() => t.ask('brief'), /is not complete/)
   for (const q of t.map.questions.filter(q => q.item.from[0] === 'intent')) t.summarize(q.id)
   assert.deepEqual(unfinished(t.map), [])
   const text = brief(t.map, 'reports')
   for (const part of ['## Problem', '## Intent', '## Acceptance criteria', '## Solution', '## Implementation plan', 'Risks:', 'Why:']) assert.ok(text.includes(part), part)
   const items = text.split('\n').filter(l => /^(- \*\*[rc]|\d+\. |###)/.test(l))
-  assert.ok(items.length >= 10 && items.every(l => /\.mind\.json#(q\d+|a\d+)\)/.test(l)), items.join('\n'))
+  assert.ok(items.length >= 10 && items.every(l => /\.map\.html#(q\d+|a\d+)\)/.test(l)), items.join('\n'))
   t.agree('brief', { op: 'confirm', what: 'brief' })
   t.question('a1', 1)
   assert.ok(!t.map.data.brief)

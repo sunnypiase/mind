@@ -29,14 +29,17 @@ What you really want but will not put into words at once: you run a board game c
 If the agent's proposal is right, agree in your own words and repeat the point. If it misunderstood, correct it. Change your mind about a detail once in the conversation.`
 const state = existsSync(saved) ? JSON.parse(readFileSync(saved, 'utf8')) : { say: '/mind:start i want board game nights to be ok, its kind of a mess in the chat right now' }
 for (let i = 1; i <= +turns; i++) {
-  const raw = await claude(['--plugin-dir', plugin, '--model', model, '--output-format', 'json', '--allowedTools', 'mcp__plugin_mind_mind,WebSearch',
+  const raw = await claude(['--plugin-dir', plugin, '--model', model, '--output-format', 'stream-json', '--verbose', '--allowedTools', 'mcp__plugin_mind_mind,WebSearch',
     ...(state.session ? ['--resume', state.session] : [])], state.say, project)
-  const answer = JSON.parse(raw)
-  const reply = Array.isArray(answer) ? answer.at(-1) : answer
+  const events = raw.trim().split('\n').map(line => JSON.parse(line)), reply = events.findLast(e => e.type === 'result')
+  // Everything the person would see, not only the last message.
+  const spoken = events.filter(e => e.type === 'assistant').flatMap(e => e.message.content).filter(c => c.type === 'text').map(c => c.text).join('\n\n')
+  const errors = events.filter(e => e.type === 'user' && Array.isArray(e.message.content)).flatMap(e => e.message.content).filter(c => c.is_error)
+  if (errors.length) appendFileSync(join(project, 'errors.log'), errors.map(e => `${i}: ${JSON.stringify(e.content).slice(0, 400)}`).join('\n') + '\n')
   state.session = reply.session_id
-  appendFileSync(log, `**Person:** ${state.say}\n\n**Mind:** ${reply.result}\n\n---\n\n`)
+  appendFileSync(log, `**Person:** ${state.say}\n\n**Mind:** ${spoken}\n\n---\n\n`)
   const file = findMaps(project)[0], map = file && read(file)
-  console.log(`${i}. questions ${map?.questions.length ?? 0}, open ${map?.open.length ?? 0}, asked about ${map?.data.current?.target ?? '-'}`)
+  console.log(`${i}. questions ${map?.questions.length ?? 0}, open ${map?.open.length ?? 0}, asked about ${map?.data.current?.target ?? '-'}, tool errors ${errors.length}`)
   if (map?.data.brief?.confirmed) break
   state.say = (await claude(['--safe-mode', '--no-session-persistence', '--tools', '', '--model', 'haiku', '--system-prompt', person],
     `The conversation so far:\n${readFileSync(log, 'utf8').slice(-12000)}\n\nYour next line:`, tmpdir())).trim()

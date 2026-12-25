@@ -5,7 +5,7 @@ import { unfinished } from './engine.mjs'
 
 export function brief(map, name) {
   const d = map.data, out = []
-  const ref = (...ids) => ids.map(id => `[${id}](${encodeURIComponent(name)}.mind.json#${id})`).join(' ')
+  const ref = (...ids) => ids.map(id => `[${id}](${encodeURIComponent(name)}.map.html#${id})`).join(' ')
   const full = complete(map)
   const add = (...lines) => out.push(...lines, '')
   add(`# ${d.intent?.text || d.request}`)

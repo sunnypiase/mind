@@ -29,16 +29,28 @@ function save(project, journal) { writeAtomic(place(project), JSON.stringify(jou
 export function heard(project, session, text) {
   const journal = readJournal(project)
   const message = { id: new Date().toISOString() + '-' + randomUUID().slice(0, 6), session, text: text.slice(0, 40000) }
-  journal.messages = [...journal.messages, message].slice(-3)
+  // Several chats may work in one project. Each keeps its own latest message.
+  journal.messages = [...journal.messages.filter(m => m.session !== session), message].slice(-5)
+  journal.active = session
   save(project, journal)
   return message
 }
-export const lastMessage = project => readJournal(project).messages.at(-1)
+// Which chat the next tool call comes from.
+export function speaking(project, session) {
+  const journal = readJournal(project)
+  if (!session || journal.active === session) return
+  journal.active = session
+  save(project, journal)
+}
+export function lastMessage(project) {
+  const { messages, active } = readJournal(project)
+  return messages.find(m => m.session === active)
+}
 
 // Which map a session is working on, and whether its latest step is finished.
 export function working(project, file, changes = {}) {
   const journal = readJournal(project)
-  const session = journal.messages.at(-1)?.session
+  const session = journal.active
   if (!session) return
   journal.sessions[session] = { ...journal.sessions[session], file, ...changes, at: Date.now() }
   const recent = Object.entries(journal.sessions).sort((a, b) => b[1].at - a[1].at).slice(0, 20)
@@ -48,5 +60,14 @@ export function working(project, file, changes = {}) {
 export const sessionState = (project, session) => readJournal(project).sessions[session]
 
 const plain = text => text.toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '').replace(/[«»"'“”„‘’`*_]/g, '').replace(/\s+/g, ' ').trim()
-export const quoted = (message, said) => plain(said) !== '' && plain(message).includes(plain(said))
+// Whole words only: "no" is not a quote from "now".
+const split = (text, i) => i > 0 && i < text.length && /[\p{L}\p{N}]{2}/u.test(text.slice(i - 1, i + 1))
+export function quoted(message, said) {
+  const where = plain(message), what = plain(said)
+  if (!what) return false
+  for (let i = where.indexOf(what); i >= 0; i = where.indexOf(what, i + 1)) {
+    if (!split(where, i) && !split(where, i + what.length)) return true
+  }
+  return false
+}
 export const words = said => plain(said).split(/[^\p{L}\p{N}]+/u).filter(Boolean).length

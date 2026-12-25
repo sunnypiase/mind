@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs'
 import { basename, relative, resolve } from 'node:path'
 import { SUFFIX, findMaps, projectOf, read } from './lib/engine.mjs'
-import { heard, sessionState, working } from './lib/journal.mjs'
+import { heard, sessionState, speaking, working, lastMessage } from './lib/journal.mjs'
 import { status } from './lib/state.mjs'
 
 const event = process.argv[2]
@@ -42,6 +42,8 @@ const events = {
     const maps = findMaps(project)
     if (maps.length) context(`This project has Mind maps: ${maps.map(f => basename(f, SUFFIX)).join(', ')}. If the person asks to return to a discussion, use the mind:start skill. Do not bring the maps up yourself.`)
   },
+  // Mind tools do not know which chat calls them, so the hook tells them.
+  tool() { speaking(project, input.session_id) },
   // Links and decisions are checked by the engine, so nothing else writes a map.
   // Other files wait for the person's consent until the description is confirmed.
   write() {
@@ -63,7 +65,9 @@ const events = {
     let map
     try { map = read(state.file) } catch (e) { return block(`The Mind map is damaged: ${e.message}`) }
     if (map.data.brief?.confirmed || map.data.stopped && !map.data.current) return working(project, state.file, { changed: false })
-    if (!map.data.current || state.changed) block('This Mind step is not finished. Choose what to ask the person, call ask and put one question in the chat. If there is nothing left to ask, offer to confirm the next part or the final brief.')
+    // Asked in this very turn and still in force: a late correction does not need the question again.
+    if (map.data.current && (!state.changed || map.data.current.message === lastMessage(project)?.id)) return working(project, state.file, { changed: false })
+    block('This Mind step is not finished: ask was not called, or the thing asked about has changed since. If your message above already puts the right question to the person, call ask with its target and finish with one short sentence, without repeating the message. Otherwise choose what to ask, call ask and put one question in the chat. If there is nothing left to ask, offer to confirm the next part or the final brief.')
   },
 }
 try { events[event]?.() } catch (e) { process.stderr.write(e.message) }

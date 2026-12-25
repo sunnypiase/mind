@@ -2,11 +2,11 @@
 // The tools an agent works with. JSON-RPC over stdio, no dependencies.
 import { createInterface } from 'node:readline'
 import { basename, relative } from 'node:path'
-import { ask, create, edit, impact, locate, findMaps, read, SUFFIX } from './lib/engine.mjs'
+import { ask, create, edit, impact, locate, findMaps, operations, read, SUFFIX, USAGE } from './lib/engine.mjs'
 import { brief } from './lib/brief.mjs'
 import { review } from './lib/review.mjs'
 import { status, whole } from './lib/state.mjs'
-import { open } from './lib/viewer.mjs'
+import { open, standalone } from './lib/viewer.mjs'
 import { writeAtomic, working } from './lib/journal.mjs'
 import { contextText } from './public/model.mjs'
 
@@ -18,6 +18,7 @@ async function page(file) {
   return pages.get(file).url
 }
 const str = description => ({ type: 'string', description })
+const ids = description => ({ type: 'array', items: { type: 'string' }, description })
 const map = str('Map name. May be left out when the project has only one map.')
 
 const tools = {
@@ -45,25 +46,20 @@ const tools = {
   },
   edit: {
     description: `Make one or several changes to the map. A batch is applied as a whole or not at all. said is an exact quote from the person's last message, no decision is accepted without it. A new node can get a ref and be referred to by it later in the same batch. Operations:
-add_question {from[], stage 1-4, basis, text, priority?: blocker|costly, ref?}: all bases in from are needed together
-add_fact {from[], text, source: https link or a path in the project, ref?}
-answer {question, text, reason, said}: an accepted answer or its correction
-revise {id, basis|text|reason|source|stage|priority|from, said?}: refine the wording or the links
-flag {ids[], kind: conflict|outdated, why}: pause the discussion until the problem is resolved
-keep {ids[], why, said?}: after a recheck the nodes stay valid. conflict and outdated need said
-delete {ids[], keep?[], said}; replace {ids[], keep?[], questions[], said}: replace a disputed branch with open questions
-intent {text, reason, problem, said}: agree on the intent or change it
-requirements {items[{text, kind: change|who|conditions|limits, questions[]}]}
-criteria {items[{text, side: problem|visible|failure|mustNot, question}], example}
-solution {text, covers: {r1: [answer ids], c1: [...]}}; reopen_solution {why}
-plan {question, parts[{what, gives[r1, c1], after[p1], check}], risks[]}
-summary {id, text, covers: {question id: exact fragment of the summary}, without_review?}
-confirm {what: requirements|criteria|solution|plan|brief|summary:<id>, said}
-dismiss_review {id, why}; stop {said, risks: {question id: risk}}`,
-    input: { map, ops: { type: 'array', minItems: 1, items: { type: 'object', properties: { op: { type: 'string' } }, required: ['op'], additionalProperties: true } } }, required: ['ops'],
+${Object.values(USAGE).join('\n')}`,
+    input: { map, ops: { type: 'array', minItems: 1, items: { type: 'object', required: ['op'], properties: {
+      op: { type: 'string', enum: operations }, id: str('Node id, for revise, summary, dismiss_review'), ids: ids('Node ids, for flag, keep, delete, replace'),
+      from: ids('All nodes the new card follows from, "intent" for the root'), question: str('Question id, for answer and plan'),
+      stage: { type: 'integer', enum: [1, 2, 3, 4], description: '1 how the task arose and what the problem is. 2 the result as a whole and how it will be accepted. 3 what the person will get, do or see, and how it behaves. 4 how to build it' },
+      basis: str('Why the question arose'), text: str('Text of the card or of the recorded part'), reason: str('Why this answer, or why the intent changed'),
+      said: str("Exact quote from the person's last message, with any reservation they made"), why: str('Explanation, for flag, keep, reopen_solution, dismiss_review'),
+      what: str('For confirm'), kind: str('For flag: conflict or outdated'), priority: { type: 'string', enum: ['blocker', 'costly'] }, source: str('For a fact'), ref: str('Temporary name of the new node inside this batch'),
+      keep: ids('Shared nodes that stay'), questions: { type: 'array', items: { type: 'object' }, description: 'For replace' }, items: { type: 'array', items: { type: 'object' }, description: 'For requirements and criteria' },
+      example: str('For criteria'), problem: str('For intent'), covers: { type: 'object', description: 'For solution and summary' }, parts: { type: 'array', items: { type: 'object' }, description: 'For plan' },
+      risks: { description: 'A list for plan, an object by question id for stop' }, without_review: str('For summary: words of the person') } } } }, required: ['ops'],
     run(a) {
       const file = locate(project, a.map), { map: m, notes } = edit(project, file, a.ops)
-      return notes.join('\n') + '\n\n' + status(m, file)
+      return notes.join('\n') + '\n\n' + status(m, file) + '\n\nWhen all changes are made, call ask, then write your message with one question.'
     },
   },
   ask: {
@@ -98,13 +94,15 @@ dismiss_review {id, why}; stop {said, risks: {question id: risk}}`,
     },
   },
   brief: {
-    description: 'Build the final brief for the implementer and save it next to the map.',
+    description: 'Build the final brief for the implementer and save it next to the map, together with a copy of the map that its links open in any browser.',
     input: { map },
-    run(a) {
+    async run(a) {
       const file = locate(project, a.map), text = brief(read(file), basename(file, SUFFIX))
       const target = file.slice(0, -SUFFIX.length) + '.brief.md'
+      const copy = file.slice(0, -SUFFIX.length) + '.map.html'
+      writeAtomic(copy, await standalone(file))
       writeAtomic(target, text)
-      return `Saved: ${relative(project, target)}\n\n${text}`
+      return `Saved: ${relative(project, target)}, its links open ${relative(project, copy)}\n\n${text}`
     },
   },
   list: {

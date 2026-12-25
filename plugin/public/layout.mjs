@@ -183,7 +183,8 @@ export function camera(surface, plane) {
     if (size?.zones) {
       plane.style.setProperty('--zoom', zoom)
       const middle = (surface.clientWidth / 2 - x) / zoom
-      controller.onmove?.(size.zones.findLast(z => z.x <= middle)?.stage ?? 0, zoom)
+      const whole = x >= 0 && x + size.width * zoom <= surface.clientWidth
+      controller.onmove?.(whole ? undefined : size.zones.findLast(z => z.x <= middle)?.stage ?? 0, zoom)
     }
   }
   function fit(initial = false) {

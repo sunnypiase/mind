@@ -32,7 +32,7 @@ Reply in the chat in plain words, in your own language. You can correct an earli
 3. **Solution.** What the person will get and be able to do.
 4. **Implementation.** Parts of the work, their order, checks and risks.
 
-The next stage opens once you have agreed on the previous one. The result is `mind/<name>.brief.md`, where every item links to its place on the map.
+The next stage opens once you have agreed on the previous one. The result is `mind/<name>.brief.md`, where every item links to its place on the map. `mind/<name>.map.html` next to it is a copy of the map that opens in any browser without Claude.
 
 ## What the program guarantees
 
@@ -45,7 +45,7 @@ The program cannot prove that the questions themselves are good. The [agent rule
 
 ## Data
 
-The map lies in `mind/<name>.mind.json` in your project. The page opens only on this computer and works while the session is alive. To check quotes, the hooks keep the last three messages of every project where the plugin is enabled in `~/.claude/mind-journal`. Only quotes of decisions reach the map.
+The map lies in `mind/<name>.mind.json` in your project. The page opens only on this computer and works while the session is alive. To check quotes, the hooks keep the last message of up to five recent chats of every project where the plugin is enabled in `~/.claude/mind-journal`. Only quotes of decisions reach the map.
 
 The independent review starts a separate `claude -p` process for every new or changed card and uses your subscription limit. To review with Codex, set the variable `MIND_READER=codex`.
 
