@@ -7,6 +7,7 @@ import { join } from 'node:path'
 import { discussion } from './helpers.mjs'
 import { ancestors, contextText, packet, parseMap, phase, queue, waits, LINKS } from '../plugin/public/model.mjs'
 import { create, hashOf, impact, read, recordReview, reviewState, unfinished } from '../plugin/lib/engine.mjs'
+import { status } from '../plugin/lib/state.mjs'
 import { brief } from '../plugin/lib/brief.mjs'
 import { heard } from '../plugin/lib/journal.mjs'
 
@@ -305,6 +306,16 @@ test('q48: a part is confirmed only by a direct answer about it', () => {
   assert.ok(t.node(q).item.confirmed)
   t.question(t.node(q).answer.id, 1)
   assert.ok(!t.node(q).item.confirmed)
+})
+
+test('q48 q50: a closed branch is summed up before the discussion moves on', () => {
+  const t = discussion(), next = () => /Next: .*/.exec(status(t.map, t.file))?.[0]
+  const q = t.question('intent', 1); t.question('intent', 1)
+  assert.equal(next(), undefined)
+  t.accept(q)
+  assert.match(next(), new RegExp(`branch of ${q} is closed.*record its summary`))
+  t.summarize(q)
+  assert.equal(next(), undefined)
 })
 
 test('q48: a yes does not confirm what was changed after the question', () => {

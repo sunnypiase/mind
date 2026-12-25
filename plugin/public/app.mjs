@@ -1,4 +1,4 @@
-import { ISSUES, LABELS, STAGES, ancestors, branch, contextText, order, parseMap, phase, queue, waits } from './model.mjs'
+import { ISSUES, LABELS, STAGES, ancestors, branch, branchOpen, contextText, order, parseMap, phase, queue, waits } from './model.mjs'
 import { camera, join, layout } from './layout.mjs'
 
 const $ = id => document.getElementById(id)
@@ -86,6 +86,8 @@ function label(c) {
   tag.prepend(icon(c.type))
   return tag
 }
+// Every question that works out the intent ends with a summary of its branch.
+const direct = c => c.type === 'question' && c.from.some(p => p.type === 'intent')
 function marks(c) {
   const step = map.data.step, box = elem('span', 'marks')
   const add = (cls, text) => box.append(elem('span', 'mark ' + cls, text))
@@ -95,12 +97,13 @@ function marks(c) {
   if (step?.last === c.id) add('last', 'Latest change')
   else if (step?.changed.includes(c.id)) add('new', 'Changed')
   if (c.item.confirmed) add('good', 'Confirmed by the person')
-  else if (c.item.summary) add('', 'Has a summary')
+  else if (c.item.summary) add('wait', 'Summary waits for confirmation')
+  else if (direct(c) && !branchOpen(c.node).length) add('wait', 'Branch closed, no summary yet')
   const wait = c.type === 'question' && !c.node.answer && waits(map, c.node)
   if (wait) add('', wait[0].toUpperCase() + wait.slice(1))
   return box.children.length ? box : ''
 }
-function content(box, c, folded) {
+function content(box, c) {
   if (c.type === 'question') box.append(elem('span', 'basis', c.item.basis), elem('strong', 'prompt', c.text))
   else box.append(c.text)
   if (c.item.reason) {
@@ -108,7 +111,7 @@ function content(box, c, folded) {
     reason.append(elem('strong', '', 'Why'), c.item.reason)
     box.append(reason)
   }
-  if (folded && c.item.summary) {
+  if (c.item.summary) {
     const s = elem('span', 'summary')
     s.append(elem('strong', '', 'Branch summary'), c.item.summary.text)
     box.append(s)
@@ -125,7 +128,7 @@ function showCard(c, depth) {
   const card = elem('button', 'card'), folded = collapsed.has(id), tag = label(c)
   if (c.item.source) { const m = icon('link'); m.classList.add('meta'); tag.append(m) }
   card.append(tag)
-  content(card, c, folded)
+  content(card, c)
   card.append(marks(c))
   card.onclick = () => select(c)
   card.onfocus = e => { if (mode === 'graph' && e.target.matches(':focus-visible')) cam.reveal(el) }
@@ -320,6 +323,10 @@ function select(c) {
   if (c.item.said || answer?.item.said) add("The person's words", `"${c.item.said || answer.item.said}"`)
   if (c.item.source) box.append(elem('h3', '', 'Source'), sourceLink(c.item.source))
   if (c.item.summary) add(c.item.confirmed ? `Branch summary, confirmed ${c.item.confirmed}` : 'Branch summary, waiting for confirmation', c.item.summary.text)
+  else if (direct(c)) {
+    const left = branchOpen(c.node).length
+    add('Branch summary', left ? `Not written yet. It appears when all questions of this branch are closed, open now: ${left}.` : 'Not written yet. All questions of this branch are closed, so ask Claude in the chat to sum it up.')
+  }
   if (c.type === 'intent') {
     add('Problem', map.data.problem)
     box.append(elem('h3', '', 'How the intent changed'))

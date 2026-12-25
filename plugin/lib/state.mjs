@@ -9,7 +9,10 @@ const line = n => `${n.id} [stage ${n.stage + 1}] ${n.text}`
 function upcoming(map) {
   const d = map.data, early = map.open.some(q => q.stage <= 1)
   if (!map.questions.length) return 'the first research question, stage 1, from ["intent"].'
-  if (map.issues.length || !d.intent && early) return
+  if (map.issues.length) return
+  const closed = topQuestions(map).find(q => !branchOpen(q).length && !(q.item.summary && q.item.confirmed))
+  if (closed) return `the branch of ${closed.id} is closed: check it against the whole map, ${closed.item.summary ? '' : 'record its summary, '}show the summary and confirm it (ask summary:${closed.id}).`
+  if (!d.intent && early) return
   if (!d.intent) return 'retell the situation and propose the intent (ask intent).'
   if (!d.requirements?.confirmed) return 'the requirements: record the list and confirm it (ask requirements). Questions of how each is met belong to stage 3 and may stay open.'
   if (early) return
