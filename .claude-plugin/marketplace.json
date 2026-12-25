@@ -1,0 +1,8 @@
+{
+  "name": "mind",
+  "description": "Mind: understand the task before implementing it",
+  "owner": { "name": "sunnypiase" },
+  "plugins": [
+    { "name": "mind", "source": "./plugin", "description": "Works a raw idea through on a map of decisions before implementation" }
+  ]
+}

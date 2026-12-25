@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mind · Task map</title>
+  <link rel="icon" href="/mind.svg">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body data-mode="graph">
+  <header>
+    <div class="brand"><img src="/mind.svg" width="36" height="36" alt="">Mind</div>
+    <div class="file"><span id="filename"></span><i id="sync"></i></div>
+    <nav aria-label="View mode">
+      <button id="graph" data-icon="tree">Map</button>
+      <button id="outline" data-icon="list">List</button>
+      <button id="summary" data-icon="fact">Brief</button>
+    </nav>
+    <div class="actions">
+      <button id="search" data-icon="search" aria-label="Search the map"><span>Search</span><kbd>Ctrl K</kbd></button>
+      <a id="export" class="download" href="/export" data-icon="download" aria-label="Download the whole map" title="Download the whole map to pass it on"></a>
+      <button id="help" class="square" data-icon="help" aria-label="How to use the map" title="How to use the map"></button>
+    </div>
+  </header>
+  <button id="now" hidden><b></b><span></span></button>
+  <main>
+    <div id="surface" tabindex="0" aria-label="Question map">
+      <div id="plane"></div>
+    </div>
+    <div id="stages" class="stages" aria-label="Stages"></div>
+    <div id="document" hidden></div>
+    <div id="error" role="alert" hidden></div>
+    <div class="toolbar" aria-label="Map controls">
+      <div class="controls">
+        <button id="minus" data-icon="minus" aria-label="Zoom out" title="Zoom out"></button>
+        <button id="scale" title="Scale 100%">100%</button>
+        <button id="plus" data-icon="plus" aria-label="Zoom in" title="Zoom in"></button>
+        <div class="separator"></div>
+        <button id="fit" data-icon="fit" aria-label="Fit the map" title="Fit the map (0)"></button>
+        <button id="fold"></button>
+      </div>
+      <div class="progress">
+        <button id="changes" title="What changed since the last decision"></button>
+        <button id="queue" title="Open questions in order" aria-label="Open questions in order">
+          <span class="meter" aria-hidden="true"></span>
+          <span id="count" aria-live="polite"></span>
+        </button>
+        <button id="next" data-icon="locate" aria-label="Go to the question">Go to question</button>
+      </div>
+    </div>
+    <aside id="panel" aria-label="Card" hidden>
+      <div class="bar"><strong id="kind"></strong><button id="shut" class="square" data-icon="close" aria-label="Close"></button></div>
+      <div class="body" id="body"></div>
+    </aside>
+  </main>
+  <dialog id="finder" aria-label="Find on the map">
+    <div class="bar"><input id="query" type="search" aria-label="Search" placeholder="Find a question, answer or fact…" autocomplete="off"><button data-close class="square" data-icon="close" aria-label="Close"></button></div>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="guide" aria-labelledby="guideHeading">
+    <div class="bar"><strong id="guideHeading">How to use the map</strong><button class="square" data-close data-icon="close" aria-label="Close"></button></div>
+    <article>
+      <h3>Discuss in the chat</h3>
+      <p>This page only shows the map. The agent asks one question at a time and records the answers you accept, and the page updates itself. If you notice a mistake, say so in the chat.</p>
+      <h3>Four zones</h3>
+      <p>On the left are the original request and the research, then the agreed intent, the solution and the implementation. Every question lies in the zone of its stage.</p>
+      <h3>Where it came from</h3>
+      <p>Click a card. All paths from the intent to it light up, and its bases and reasons open on the right. One button copies this context.</p>
+      <h3>What changed</h3>
+      <p>Purple marks the current question. Yellow marks everything that changed since your last decision, the brightest being the latest change. Red marks conflicts.</p>
+      <h3>Moving around</h3>
+      <p>Drag the background, the wheel changes the scale, <kbd>0</kbd> fits the map to the window, <kbd>Ctrl K</kbd> opens the search. The button on the edge of a card collapses its branch to the question and the summary.</p>
+    </article>
+  </dialog>
+  <script type="module" src="/app.mjs"></script>
+</body>
+</html>

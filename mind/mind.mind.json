@@ -1,0 +1,1220 @@
+{
+  "format": "mind/1",
+  "request": "We need a system that helps to break a task down and to synchronise the understanding of the agent and the person, with a visual display to make it easier to take in",
+  "created": "2026-12-25",
+  "intent": {
+    "text": "Help the person and the agent turn a raw idea into a shared understanding of what needs to be done, why, and by what signs they will accept the result, so that differences are found before implementation starts.",
+    "agreed": "2026-12-25"
+  },
+  "history": [
+    {
+      "text": "We need a system that helps to break a task down and to synchronise the understanding of the agent and the person, with a visual display to make it easier to take in",
+      "reason": "Original request",
+      "date": "2026-12-25"
+    },
+    {
+      "text": "Help the person and the agent turn a raw idea into a shared understanding of what needs to be done, why, and by what signs they will accept the result, so that differences are found before implementation starts.",
+      "reason": "Drawn from the answers of the research",
+      "date": "2026-12-25"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "q1",
+      "type": "question",
+      "stage": 1,
+      "from": [
+        "intent"
+      ],
+      "basis": "A person may think their first wording is perfectly clear.",
+      "text": "How did the need for this kind of discussion arise?"
+    },
+    {
+      "id": "a1",
+      "type": "answer",
+      "from": [
+        "q1"
+      ],
+      "text": "The person comes with a raw idea. Sometimes they find out only after implementation that the agent had a completely different result in mind.",
+      "reason": "By the time the finished work is checked, the time has already been spent. A mismatch must be noticed while the idea can still be refined."
+    },
+    {
+      "id": "q2",
+      "type": "question",
+      "stage": 1,
+      "from": [
+        "intent"
+      ],
+      "basis": "The person and the agent are going to work the task through together.",
+      "text": "What keeps them from understanding each other and holding on to the shared idea?"
+    },
+    {
+      "id": "a2",
+      "type": "answer",
+      "from": [
+        "q2"
+      ],
+      "text": "The person may not fully understand yet what they want. It is hard for them to express the idea, to see how the agent understood it, and to keep the whole task in mind. As the task develops, the shared understanding is easily lost.",
+      "reason": "Even a request recorded word for word may reflect only what the person had managed to understand at the start."
+    },
+    {
+      "id": "q3",
+      "type": "question",
+      "stage": 1,
+      "from": [
+        "a2"
+      ],
+      "basis": "The person comes with a raw idea and does not fully understand yet what they want.",
+      "text": "What should this discussion change in their work with the agent?"
+    },
+    {
+      "id": "a3",
+      "type": "answer",
+      "from": [
+        "q3"
+      ],
+      "text": "Before implementation starts, the person and the agent find out together what they want to do and why. They can notice in time that they pictured the result differently.",
+      "reason": "Otherwise the person risks discovering only after implementation that the agent did something quite different from what they meant."
+    },
+    {
+      "id": "q4",
+      "type": "question",
+      "stage": 3,
+      "from": [
+        "a3"
+      ],
+      "basis": "The first wording of an idea may not yet express the person's real goal.",
+      "text": "In what order should the task be worked through, so that no solution is chosen before the goal is clear?"
+    },
+    {
+      "id": "a4",
+      "type": "answer",
+      "from": [
+        "q4"
+      ],
+      "text": "First the agent researches the situation and asks fundamental questions about how the task arose, what happens now and why the person needs changes. From this the person and the agent word the intent: what they want to achieve and for the sake of what. Then they discuss the solution, and only after that its implementation.",
+      "reason": "Context helps to tell the person's goal from the first way of reaching it that came to their mind."
+    },
+    {
+      "id": "q5",
+      "type": "question",
+      "stage": 3,
+      "from": [
+        "a4"
+      ],
+      "basis": "While discussing a solution it is easy to slip into the details of its implementation.",
+      "text": "How can a question about choosing the solution be told from a question about implementing it?"
+    },
+    {
+      "id": "a5",
+      "type": "answer",
+      "from": [
+        "q5"
+      ],
+      "text": "In the solution we describe what the person will get and be able to do. In the implementation we decide how to provide it. The agent watches the boundary and postpones technical questions until the solution is agreed.",
+      "reason": "If a method can be replaced without changing the agreed behaviour of the system for the person, the discussion of that method can wait."
+    },
+    {
+      "id": "q6",
+      "type": "question",
+      "stage": 3,
+      "from": [
+        "a5"
+      ],
+      "basis": "Technical questions are postponed until the solution is agreed, but nothing says yet when it counts as agreed.",
+      "text": "How do we know that the solution is ready and we can move on to its implementation?"
+    },
+    {
+      "id": "a6",
+      "type": "answer",
+      "from": [
+        "q6"
+      ],
+      "text": "For every need in the intent and every condition by which the person will accept the result, it is clear what in the solution covers it. The remaining questions concern only the way of carrying it out. The agent retells the whole solution and the person confirms it. If it later turns out that the agreed behaviour cannot be provided, they return to discussing the solution.",
+      "reason": "Agreement on separate parts does not guarantee that together they reach the goal. Returning to the solution prevents a silent change to what the person has already confirmed."
+    },
+    {
+      "id": "q7",
+      "type": "question",
+      "stage": 3,
+      "from": [
+        "a6"
+      ],
+      "basis": "The agreed solution says what the person will get, but not how to get there.",
+      "text": "What must the implementation plan contain, and when is it ready?"
+    },
+    {
+      "id": "a7",
+      "type": "answer",
+      "from": [
+        "q7"
+      ],
+      "text": "The plan lists the parts of the work in the order they are done. For each part it says what agreed behaviour it provides, what it depends on and how to check the result. A technical method is agreed only if the result, the risks or the order of work depend on it. The implementer decides the rest. Known risks are named separately. The plan is ready when it covers every part of the solution and the person has confirmed the order of work and the risks.",
+      "reason": "Linking each part to agreed behaviour helps to notice both a gap and unnecessary work. Checking part by part reveals a mismatch before everything is finished."
+    },
+    {
+      "id": "q8",
+      "type": "question",
+      "stage": 1,
+      "from": [
+        "a4"
+      ],
+      "basis": "The discussion starts from a raw idea, and the intent takes shape during the research.",
+      "text": "How will the person and the agent know that they understand the situation well enough to word the intent and move on to choosing a solution?"
+    },
+    {
+      "id": "a8",
+      "type": "answer",
+      "from": [
+        "q8"
+      ],
+      "text": "The agent finds out how the task arose, what the problem is and why the person needs changes. The research ends when the person and the agent agree that they understand each other. Then they bring the answers together into one wording of the intent.",
+      "reason": "A full list of answers does not in itself confirm mutual understanding. Before a solution is chosen, the person needs to recognise their own idea in the agent's wording."
+    },
+    {
+      "id": "q9",
+      "type": "question",
+      "stage": 2,
+      "from": [
+        "a2"
+      ],
+      "basis": "The same description of a task may create different expectations in the person and the agent.",
+      "text": "How can they tell that they share one picture of the task?"
+    },
+    {
+      "id": "a9",
+      "type": "answer",
+      "from": [
+        "q9"
+      ],
+      "text": "The person and the agent picture the final result in the same way, and they agree on its acceptance criteria, that is, the conditions by which they can check that the result is right.",
+      "reason": "One description of a task allows different expectations. Acceptance criteria help to compare what result each of them would consider finished."
+    },
+    {
+      "id": "q10",
+      "type": "question",
+      "stage": 3,
+      "from": [
+        "a9"
+      ],
+      "basis": "At the start the person may not know yet what result they need or how to judge it.",
+      "text": "How can the person and the agent refine the goal and the conditions of readiness together?"
+    },
+    {
+      "id": "a10",
+      "type": "answer",
+      "from": [
+        "q10"
+      ],
+      "text": "They work the task through in parts. The agent researches the unknown and asks one question at a time. The person answers or chooses what to discuss next. Every accepted answer refines the shared idea and may lead to new questions.",
+      "reason": "The answer to one question may change the meaning of the next. Taking them in turn, the person has time to refine the idea and to notice a mismatch before it affects the rest of the discussion."
+    },
+    {
+      "id": "q11",
+      "type": "question",
+      "stage": 3,
+      "from": [
+        "a10"
+      ],
+      "basis": "As the discussion goes on, it becomes hard to remember which answer led to the next question.",
+      "text": "How can the course of the discussion be made visible to both of them?"
+    },
+    {
+      "id": "a11",
+      "type": "answer",
+      "from": [
+        "q11"
+      ],
+      "text": "Show it on a shared diagram, a map. At its beginning is the intent, that is, the current wording of the task. From there one can trace how the person and the agent came to every decision.",
+      "reason": "A shared diagram lets them compare their understanding of the task without rereading the whole conversation."
+    },
+    {
+      "id": "q12",
+      "type": "question",
+      "stage": 3,
+      "from": [
+        "a11"
+      ],
+      "basis": "One answer may give rise to several questions about different parts of the task.",
+      "text": "How can these directions be shown and checked separately?"
+    },
+    {
+      "id": "a12",
+      "type": "answer",
+      "from": [
+        "q12"
+      ],
+      "text": "Each direction forms a branch. It starts with a question and includes the answer and all further refinements that follow from them. The person checks each branch as the discussion goes. Even when the initial question has an answer, the branch may still have open questions.",
+      "reason": "The person can check a separate decision and trace which later questions depend on it."
+    },
+    {
+      "id": "q13",
+      "type": "question",
+      "stage": 3,
+      "from": [
+        "a12"
+      ],
+      "basis": "A branch holds questions and answers. It is also important to see what the decisions rely on.",
+      "text": "Which elements of the map should be shown on their own, and which information should be attached to them?"
+    },
+    {
+      "id": "a13",
+      "type": "answer",
+      "from": [
+        "q13"
+      ],
+      "text": "An element that stands on its own is called a node. There are four types of nodes. The intent sets the goal, a question refines it, an answer records the person's decision, a fact states verifiable information with its source. A contradiction between decisions is marked as a state of the affected nodes. A summary is a short outcome of a branch, kept at its initial question. No links lead from a contradiction or a summary to new questions.",
+      "reason": "A fact can be used as a verifiable basis of a question. A contradiction characterises existing decisions, and a summary generalises them."
+    },
+    {
+      "id": "q14",
+      "type": "question",
+      "stage": 3,
+      "from": [
+        "a13"
+      ],
+      "basis": "To follow the discussion, the person needs to understand why the agent moved on to the next question.",
+      "text": "Who adds questions to the map, and how do they decide which ones belong there?"
+    },
+    {
+      "id": "a14",
+      "type": "answer",
+      "from": [
+        "q14"
+      ],
+      "text": "The agent is free to research the unknown and to look for possible questions outside the map. It puts on the map and asks the person only those questions that follow from what is already there. For now all questions on the map are of one type.",
+      "reason": "If a question cannot be linked to what is already known, the person cannot check why the agent is asking it."
+    },
+    {
+      "id": "q15",
+      "type": "question",
+      "stage": 3,
+      "from": [
+        "a14"
+      ],
+      "basis": "A reader sees the question on the map but may have taken no part in the discussion.",
+      "text": "How can they understand why the question arose exactly here?"
+    },
+    {
+      "id": "a15",
+      "type": "answer",
+      "from": [
+        "q15"
+      ],
+      "text": "Someone who took no part in the discussion must be able to read the map from scratch, starting from the wording of the task (the intent), and understand step by step how the idea took shape and why the decisions were made. Every question must have a basis. One card shows at the top why the question arose, and the question itself stands out below. All the links leading from the intent to the question must make it clear why it arose exactly here. Neither the history of the conversation nor branches that do not lead to the question are needed for that.",
+      "reason": "A reader may open the map for the first time in the middle of the work, without knowing the context of the conversation."
+    },
+    {
+      "id": "q16",
+      "type": "question",
+      "stage": 3,
+      "from": [
+        "a15"
+      ],
+      "basis": "Even with an explanation, a question may assume that the reader already knows about a new capability of the system.",
+      "text": "How should new notions and capabilities be introduced, so that the reader can understand a question from the path to it?"
+    },
+    {
+      "id": "a16",
+      "type": "answer",
+      "from": [
+        "q16"
+      ],
+      "text": "First we explain the need. If the way of meeting it is not defined yet, we ask how to do it. The answer introduces and explains the chosen way. Only after that do further questions rely on it.",
+      "reason": "If we ask about settings before the need for them has been established, the reader may take a proposal for a decision already made."
+    },
+    {
+      "id": "q17",
+      "type": "question",
+      "stage": 3,
+      "from": [
+        "a16"
+      ],
+      "basis": "The agent knows the whole course of the discussion. A reader may see only the links that lead to one card.",
+      "text": "What information may the agent rely on when wording a card?"
+    },
+    {
+      "id": "a17",
+      "type": "answer",
+      "from": [
+        "q17"
+      ],
+      "text": "To look for questions and to check dependencies and contradictions, the agent studies the whole map. When wording a card, it relies only on the intent and the content of all preceding cards on the paths to this card, that is, on the local context of the card. If a premise is missing, the agent links the card to the decision it needs, adds an intermediate question or changes the wording. A new answer may introduce a decision, and a verified fact may introduce new information with its source.",
+      "reason": "The reader must be able to follow the discussion along the path to the card. Otherwise knowledge from the conversation or from another branch silently becomes a condition for reading."
+    },
+    {
+      "id": "q18",
+      "type": "question",
+      "stage": 4,
+      "from": [
+        "a17"
+      ],
+      "basis": "The structure of links can be checked by a program. Even when the links are right, the text may imply a decision the reader does not know.",
+      "text": "Who should check the meaning of each card, and with what context?"
+    },
+    {
+      "id": "a18",
+      "type": "answer",
+      "from": [
+        "q18"
+      ],
+      "text": "Each node is checked separately by an independent agent. A clean context is created for every run. From the map it includes only the node being checked and all its predecessors. The check must run in the same way through Claude and Codex, without tying the mechanism to a provider.",
+      "reason": "The author knows the whole idea and may silently fill a gap in the text. An independent reader with a limited context sees which bases are really missing. Running the same way through Claude and Codex makes it possible to change the provider without changing the check itself."
+    },
+    {
+      "id": "q19",
+      "type": "question",
+      "stage": 4,
+      "from": [
+        "a18"
+      ],
+      "basis": "The checker may point out a missing basis, but its remark needs checking too.",
+      "text": "What should be done with a card if the checker found a gap?"
+    },
+    {
+      "id": "a19",
+      "type": "answer",
+      "from": [
+        "q19"
+      ],
+      "text": "The agent that wrote the card first checks the remark itself against the same preceding cards. If the gap is real, it links the card to the missing decision, adds an intermediate question or refines the wording. If this needs a new decision or changes the meaning of an accepted one, the agent discusses the correction with the person. The corrected card and all cards after it are checked again in a clean context until no confirmed remarks remain. If the remark is wrong, the card stays as it is and the agent explains the reason in the chat.",
+      "reason": "The checker sees only a part of the map and may be mistaken, so a remark is a reason to check, not a ready correction. Decisions about meaning stay with the person."
+    },
+    {
+      "id": "q20",
+      "type": "question",
+      "stage": 3,
+      "from": [
+        "a15"
+      ],
+      "basis": "Even when it is clear why a question arose, the answer itself does not always show why exactly this one was chosen.",
+      "text": "What must be recorded together with every accepted answer?"
+    },
+    {
+      "id": "a20",
+      "type": "answer",
+      "from": [
+        "q20"
+      ],
+      "text": "Every accepted answer must have a reason. It explains why the person and the agent came to this decision. The basis of a question explains why it was asked, and the reason of an answer explains why this option was chosen.",
+      "reason": "A reader must be able to reconstruct how the decisions were made from the map itself, even without having taken part in the discussion."
+    },
+    {
+      "id": "q21",
+      "type": "question",
+      "stage": 3,
+      "from": [
+        "a15"
+      ],
+      "basis": "Sometimes a question arises only when decisions from different branches are compared.",
+      "text": "How can all its bases be shown on the map?"
+    },
+    {
+      "id": "a21",
+      "type": "answer",
+      "from": [
+        "q21"
+      ],
+      "text": "If a direct link leads from one node to another, the first is called a parent of the second. A question may have several parents. The map keeps its tree-like look with one intent at the root. Links lead from bases to the nodes that follow, and branches may meet in a shared question.",
+      "reason": "If only one basis is shown, some of the reasons for the shared question stay hidden."
+    },
+    {
+      "id": "q22",
+      "type": "question",
+      "stage": 3,
+      "from": [
+        "a21"
+      ],
+      "basis": "Several paths lead to a shared question, and part of the way they coincide.",
+      "text": "How can one see all the bases of a question and pass them to another person without repetition?"
+    },
+    {
+      "id": "a22",
+      "type": "answer",
+      "from": [
+        "q22"
+      ],
+      "text": "When a question is selected, the map highlights all paths from the intent to it. When the context is copied, all these paths and the links between nodes are kept. Each shared node is included in the copy once.",
+      "reason": "Passing on one path loses the other bases, and repeating shared nodes makes one decision look like several different ones."
+    },
+    {
+      "id": "q23",
+      "type": "question",
+      "stage": 4,
+      "from": [
+        "a21"
+      ],
+      "basis": "Nodes stand for the intent, questions, answers and facts. The course of the discussion has to be traceable between them.",
+      "text": "Which nodes can be linked, and what does the direction of a link mean?"
+    },
+    {
+      "id": "q24",
+      "type": "question",
+      "stage": 3,
+      "from": [
+        "q23"
+      ],
+      "basis": "Studying an answer may reveal facts that need research themselves.",
+      "text": "How can the results of both steps of research be reflected on the map?"
+    },
+    {
+      "id": "a24",
+      "type": "answer",
+      "from": [
+        "q24"
+      ],
+      "text": "The agent can research an answer on its own and add facts to it (answer → fact). Further facts can be added to each fact (fact → fact), forming chains.",
+      "reason": "This shows which answer directed the research and how one established fact led to the next."
+    },
+    {
+      "id": "q25",
+      "type": "question",
+      "stage": 3,
+      "from": [
+        "a24"
+      ],
+      "basis": "In a chain of facts, an error in one link may affect later conclusions.",
+      "text": "How can the person check every link of the chain?"
+    },
+    {
+      "id": "a25",
+      "type": "answer",
+      "from": [
+        "q25"
+      ],
+      "text": "For every fact the agent must name a source where the person can check the statement.",
+      "reason": "The person must be able to check every statement on their own, even if it relies on other facts."
+    },
+    {
+      "id": "a23",
+      "type": "answer",
+      "from": [
+        "q23"
+      ],
+      "text": "There is one intent at the root. Every node can be reached from it. All links are directed, and cycles are forbidden. Only the following links are allowed. Intent → question, fact. Question → subquestion, answer, fact. Answer → question, fact. Fact → question, fact. A question works out its basis, a fact adds verifiable context, an answer records the person's decision. Each question has at most one current accepted answer. Each fact must have a verifiable source.",
+      "reason": "All paths start from the goal. A cycle would mean that a decision justifies itself. An answer records the choice made on a specific question, so it belongs to that question and shows the person's current decision."
+    },
+    {
+      "id": "q26",
+      "type": "question",
+      "stage": 4,
+      "from": [
+        "a21"
+      ],
+      "basis": "A shared question has several bases. Their role determines what happens when one of them is lost.",
+      "text": "Does the question need all its bases together, or is any one of them enough?"
+    },
+    {
+      "id": "a26",
+      "type": "answer",
+      "from": [
+        "q26"
+      ],
+      "text": "For now we use only the \"and\" relation. A shared question is justified by all its parents taken together. Every basis is necessary.",
+      "reason": "This makes it unambiguous which bases a shared question needs and when its relevance must be checked again."
+    },
+    {
+      "id": "q27",
+      "type": "question",
+      "stage": 3,
+      "from": [
+        "a26"
+      ],
+      "basis": "If one of the bases changes or disappears, the shared question may lose its meaning.",
+      "text": "Which part of the map must the agent check again?"
+    },
+    {
+      "id": "a27",
+      "type": "answer",
+      "from": [
+        "q27"
+      ],
+      "text": "When any parent branch changes or is deleted, the agent checks again the relevance of the shared question and of all branches that come out of it, to the full depth.",
+      "reason": "Conclusions further down the branch may depend on the changed basis through several intermediate decisions."
+    },
+    {
+      "id": "q28",
+      "type": "question",
+      "stage": 3,
+      "from": [
+        "a27"
+      ],
+      "basis": "Deleting one branch may affect questions that another branch needs too.",
+      "text": "How should it be decided with the person what exactly to delete?"
+    },
+    {
+      "id": "a28",
+      "type": "answer",
+      "from": [
+        "q28"
+      ],
+      "text": "Before deleting, the agent analyses the consequences for shared questions, for what continues from them and for the other branches, explains them to the person and decides together with them what exactly to change or delete. The decision is made separately for each case.",
+      "reason": "The same question may remain important for another branch. The consequences depend on the specific links."
+    },
+    {
+      "id": "q29",
+      "type": "question",
+      "stage": 3,
+      "from": [
+        "a21"
+      ],
+      "basis": "In two branches every question is resolved except one that they share.",
+      "text": "Can at least one of them be summed up?"
+    },
+    {
+      "id": "a29",
+      "type": "answer",
+      "from": [
+        "q29"
+      ],
+      "text": "While the shared question, or any question in any of the branches after it, is open, all parent branches stay open. The agent does not write summaries for them.",
+      "reason": "The open question affects the outcome of each of these branches. Without its resolution both outcomes may be incomplete."
+    },
+    {
+      "id": "q30",
+      "type": "question",
+      "stage": 3,
+      "from": [
+        "a14"
+      ],
+      "basis": "While researching, the agent asks itself questions to make sense of the task.",
+      "text": "What from this research is worth moving to the map?"
+    },
+    {
+      "id": "a30",
+      "type": "answer",
+      "from": [
+        "q30"
+      ],
+      "text": "Questions the agent asks itself to gather context stay in the research. The agent records a verified result as a fact with its source and links it to what it was researching. Based on facts, the agent may ask a new question that follows from the map, or propose to the person an answer to a question that is already open.",
+      "reason": "The person sees verifiable bases of further questions and can judge the proposed answer."
+    },
+    {
+      "id": "q31",
+      "type": "question",
+      "stage": 3,
+      "from": [
+        "a30"
+      ],
+      "basis": "Sometimes the facts found clearly support one of the possible answers.",
+      "text": "Who decides that this answer is accepted?"
+    },
+    {
+      "id": "a31",
+      "type": "answer",
+      "from": [
+        "q31"
+      ],
+      "text": "The person always accepts the answer. Facts give context and arguments for the decision. The agent does not close a question on its own, even if the facts clearly support the proposed answer.",
+      "reason": "Even a reliable fact does not mean that the person agrees with how the agent applied it to the task."
+    },
+    {
+      "id": "q32",
+      "type": "question",
+      "stage": 3,
+      "from": [
+        "a31"
+      ],
+      "basis": "While the person is considering the agent's proposal, the question stays open.",
+      "text": "Where should options be shown before an answer is accepted?"
+    },
+    {
+      "id": "a32",
+      "type": "answer",
+      "from": [
+        "q32"
+      ],
+      "text": "The agent proposes possible answers only in the chat. Until the person accepts an answer, the question stays open. The agent records on the map only the answer the person accepted.",
+      "reason": "The person must be able to tell options under discussion from decisions already made."
+    },
+    {
+      "id": "q33",
+      "type": "question",
+      "stage": 3,
+      "from": [
+        "a13"
+      ],
+      "basis": "In the course of the discussion the person may come to understand better what they want.",
+      "text": "How should the questions on the map be linked to the changing wording of the goal, the intent?"
+    },
+    {
+      "id": "a33",
+      "type": "answer",
+      "from": [
+        "q33"
+      ],
+      "text": "Top-level questions are attached directly to the current intent and help to work out its meaning. The intent itself may change as the person and the agent understand the task better.",
+      "reason": "During the discussion the person refines what they want. The questions must still work out their current goal."
+    },
+    {
+      "id": "q34",
+      "type": "question",
+      "stage": 3,
+      "from": [
+        "a33"
+      ],
+      "basis": "The earlier wording of the goal may stop reflecting the shared idea.",
+      "text": "Who can propose a change to the intent, and who approves it?"
+    },
+    {
+      "id": "a34",
+      "type": "answer",
+      "from": [
+        "q34"
+      ],
+      "text": "The person can change the intent themselves. If the agent notices that the current wording no longer reflects the shared understanding of the task, it proposes a new one. It takes effect after the person confirms or corrects it.",
+      "reason": "The agent may notice the mismatch earlier, but only the person can confirm that the new wording conveys their idea."
+    },
+    {
+      "id": "q35",
+      "type": "question",
+      "stage": 3,
+      "from": [
+        "a34"
+      ],
+      "basis": "After the intent changes, some earlier decisions may lose their meaning.",
+      "text": "Which branches have to be reviewed, and who decides what happens to them?"
+    },
+    {
+      "id": "a35",
+      "type": "answer",
+      "from": [
+        "q35"
+      ],
+      "text": "After every change of the intent, the agent checks the whole map on its own against the new wording. The person decides what to do with the branches the agent considers no longer relevant.",
+      "reason": "All directions of the discussion depend on the original goal, including those already considered finished."
+    },
+    {
+      "id": "q36",
+      "type": "question",
+      "stage": 3,
+      "from": [
+        "a35"
+      ],
+      "basis": "The check may reveal incompatible decisions or branches that are no longer needed.",
+      "text": "Can other parts of the task be worked through while these problems are unresolved?"
+    },
+    {
+      "id": "a36",
+      "type": "answer",
+      "from": [
+        "q36"
+      ],
+      "text": "The breakdown of the whole task is paused. The person and the agent first resolve the contradictions and deal with the irrelevant branches. The breakdown resumes only when all branches are logically consistent, agree with one another and are relevant.",
+      "reason": "If the discussion goes on, new decisions may rely on incompatible or outdated premises. Until the problem has been worked out, one cannot say with confidence which parts of the task it does not affect."
+    },
+    {
+      "id": "q37",
+      "type": "question",
+      "stage": 3,
+      "from": [
+        "a36"
+      ],
+      "basis": "Sometimes a whole branch no longer belongs to the task and there is nothing to replace it with.",
+      "text": "What should be done with the branch in that case?"
+    },
+    {
+      "id": "a37",
+      "type": "answer",
+      "from": [
+        "q37"
+      ],
+      "text": "The agent explains why the branch lost its relevance and what deleting it will entail. Before deleting, it agrees with the person which nodes and links to touch. If the branch has lost its meaning entirely, it can be deleted without a replacement.",
+      "reason": "When a direction is no longer linked to the goal, a new question in its place would have no basis."
+    },
+    {
+      "id": "q38",
+      "type": "question",
+      "stage": 3,
+      "from": [
+        "a36"
+      ],
+      "basis": "Sometimes earlier answers contradict each other, and a part of the task has to be refined again.",
+      "text": "How should the discussion continue in that case?"
+    },
+    {
+      "id": "a38",
+      "type": "answer",
+      "from": [
+        "q38"
+      ],
+      "text": "The agent explains the consequences and agrees the changes with the person. With their consent it replaces the disputed branch with one or several relevant questions without ready answers. When all contradictions are removed and the branches are relevant, the new questions are worked through in the usual way, one at a time.",
+      "reason": "This makes it easier and safer for the person to control each step of the discussion. Decisions inside a branch rely on one another, so a partial replacement could leave conclusions without a basis."
+    },
+    {
+      "id": "q39",
+      "type": "question",
+      "stage": 3,
+      "from": [
+        "a38"
+      ],
+      "basis": "After a branch is replaced, its earlier content disappears from the current map.",
+      "text": "Should earlier versions of branches be kept?"
+    },
+    {
+      "id": "a39",
+      "type": "answer",
+      "from": [
+        "q39"
+      ],
+      "text": "We do not keep earlier versions of branches.",
+      "reason": "What matters is that the current map lets one trace the path from the current intent through questions and answers to the decisions. Earlier versions would have to be told apart from the decisions in force every time."
+    },
+    {
+      "id": "q40",
+      "type": "question",
+      "stage": 3,
+      "from": [
+        "a38"
+      ],
+      "basis": "After a disputed branch is replaced, a question without an answer remains on the map.",
+      "text": "When does a contradiction count as removed?"
+    },
+    {
+      "id": "a40",
+      "type": "answer",
+      "from": [
+        "q40"
+      ],
+      "text": "As soon as the disputed branch is replaced with a relevant question. When all contradictions are removed and all branches are relevant, the discussion returns to its usual mode. New questions may stay open.",
+      "reason": "An open question marks uncertainty. Once the incompatible decisions are removed, this uncertainty no longer gets in the way of the rest of the discussion."
+    },
+    {
+      "id": "q41",
+      "type": "question",
+      "stage": 3,
+      "from": [
+        "a35"
+      ],
+      "basis": "A new goal may add requirements that were not asked about before.",
+      "text": "How can a check of the map reveal what no branch reflects yet?"
+    },
+    {
+      "id": "a41",
+      "type": "answer",
+      "from": [
+        "q41"
+      ],
+      "text": "The agent draws separate requirements from the new intent: what must change, for whom, under what conditions and with what limits. For every requirement and every acceptance criterion it looks for a question on the map that works it out. If there is no such question, the agent adds it directly to the intent. Then it shows the person the list of requirements and asks what is missing from it.",
+      "reason": "Looking through the existing branches shows only what has already been asked. To notice a gap, one has to go from the goal to the map. Only the person can name a requirement that was not voiced in the intent."
+    },
+    {
+      "id": "q42",
+      "type": "question",
+      "stage": 3,
+      "from": [
+        "a34"
+      ],
+      "basis": "The current intent shows what the person and the agent have arrived at.",
+      "text": "How can one trace how their understanding of the goal changed?"
+    },
+    {
+      "id": "a42",
+      "type": "answer",
+      "from": [
+        "q42"
+      ],
+      "text": "Keep the history of changes to the intent.",
+      "reason": "The last wording no longer shows what exactly the person understood during the discussion and why their earlier goal changed."
+    },
+    {
+      "id": "q43",
+      "type": "question",
+      "stage": 3,
+      "from": [
+        "a42"
+      ],
+      "basis": "Two wordings show what changed, but the reason for the change may not be obvious.",
+      "text": "What should the history keep together with the wording of the intent?"
+    },
+    {
+      "id": "a43",
+      "type": "answer",
+      "from": [
+        "q43"
+      ],
+      "text": "For every change we keep the wording of the intent, the reason for the change and the date.",
+      "reason": "The wording shows what the goal became, the reason explains the revision, and the date restores the order of changes."
+    },
+    {
+      "id": "q44",
+      "type": "question",
+      "stage": 3,
+      "from": [
+        "a13"
+      ],
+      "basis": "Several open questions may remain on the map. One of them is discussed at a time.",
+      "text": "Who chooses which question to discuss next?"
+    },
+    {
+      "id": "a44",
+      "type": "answer",
+      "from": [
+        "q44"
+      ],
+      "text": "The agent studies the map and chooses the next question. The person can also choose which question to discuss next.",
+      "reason": "The agent can take the whole map into account, and the person keeps the ability to choose the direction that matters to them."
+    },
+    {
+      "id": "q45",
+      "type": "question",
+      "stage": 3,
+      "from": [
+        "a44"
+      ],
+      "basis": "The person may leave the choice of the next question to the agent.",
+      "text": "How does the agent set priorities?"
+    },
+    {
+      "id": "a45",
+      "type": "answer",
+      "from": [
+        "q45"
+      ],
+      "text": "First the agent deals with contradictions. Then it takes into account what is already known. Until the problem and the goal are clear, questions about the solution wait, and questions about implementation wait for an agreed solution. Among the rest, the first to go are questions without whose answers others cannot be worked out, followed by those where a mistake is most expensive to fix later. When importance is equal, the agent stays in the current branch. It briefly explains its choice to the person.",
+      "reason": "The answer to a more general question may cancel decisions made before it. This order reduces the number of revisions, and the explanation lets the person change the direction in time."
+    },
+    {
+      "id": "q46",
+      "type": "question",
+      "stage": 3,
+      "from": [
+        "a13"
+      ],
+      "basis": "After a large map is updated, it is easy to lose the place under discussion.",
+      "text": "How can one see at once what changed and which question is being discussed?"
+    },
+    {
+      "id": "a46",
+      "type": "answer",
+      "from": [
+        "q46"
+      ],
+      "text": "Highlight the current question, all nodes added or changed since the person's last decision, and separately the very last node changed.",
+      "reason": "The person needs to see quickly on the map what their decision led to and to find the place where the discussion continues."
+    },
+    {
+      "id": "q47",
+      "type": "question",
+      "stage": 3,
+      "from": [
+        "a46"
+      ],
+      "basis": "The highlight must show a group of recent changes. One answer may affect several parts of the map.",
+      "text": "What counts as one step of the discussion, and when does it end?"
+    },
+    {
+      "id": "a47",
+      "type": "answer",
+      "from": [
+        "q47"
+      ],
+      "text": "One step of the discussion is a message from the person with one or several decisions, together with all the changes to the map that follow from them. A decision may be an accepted answer, a correction or the choice of another direction. The step ends when the agent has made all the changes, checked the map and asked the next question or said that no questions are left. The highlight stays until the person's next decision.",
+      "reason": "This shows all the consequences of a decision at once, even if they are in different parts of the map. A clarifying remark without a decision does not reset the highlight."
+    },
+    {
+      "id": "q48",
+      "type": "question",
+      "stage": 3,
+      "from": [
+        "a13"
+      ],
+      "basis": "The person checks a branch as the discussion goes.",
+      "text": "How does the agent know that the person has finished checking a part?"
+    },
+    {
+      "id": "a48",
+      "type": "answer",
+      "from": [
+        "q48"
+      ],
+      "text": "The person confirms it directly in the chat. When the part being checked has no open questions left, the agent checks it, shows a summary and asks whether it conveys the idea correctly. Silence, moving to another topic and consent to separate answers do not count as confirmation. The agent marks the confirmation on the map. If this part changes later, the mark is removed and the agent asks to confirm it again.",
+      "reason": "The person may have agreed with every answer without having looked at them together yet. An explicit confirmation keeps the absence of objections from being taken for consent, and the mark preserves it for the next chat."
+    },
+    {
+      "id": "q49",
+      "type": "question",
+      "stage": 3,
+      "from": [
+        "a13"
+      ],
+      "basis": "If the person corrects an answer, the decisions linked to it may become outdated.",
+      "text": "How should the branches that relied on the earlier answer be checked and updated?"
+    },
+    {
+      "id": "a49",
+      "type": "answer",
+      "from": [
+        "q49"
+      ],
+      "text": "The agent goes from the corrected answer along all links to the end of every branch and finds the decisions that relied on it. It shows the person what stays valid, what needs refining and what has lost its meaning. Valid decisions are kept, and the person reviews the rest together with the agent one at a time. If the correction created a contradiction, the disputed branch is replaced, with the person's consent, with relevant questions without ready answers. The summaries of the affected branches are deleted and written again after the check. The agent also compares the new answer with the rest of the map.",
+      "reason": "A correction may affect conclusions through several intermediate decisions and may contradict a branch that does not depend on it. At the same time the person does not have to discuss again what is still right."
+    },
+    {
+      "id": "q50",
+      "type": "question",
+      "stage": 3,
+      "from": [
+        "a13"
+      ],
+      "basis": "One part of the map may already have all its answers while others are still being worked through.",
+      "text": "How should such a part be checked in the context of the whole map?"
+    },
+    {
+      "id": "a50",
+      "type": "answer",
+      "from": [
+        "q50"
+      ],
+      "text": "Starting from any question, we look at the question itself and all branches that come out of it. When the person has accepted the answers to all questions of this part of the map, the agent checks it in the context of the whole map. It adds missing questions and highlights contradictions. If there are no gaps or contradictions, the agent places a short outcome (a summary) at the initial question of this part.",
+      "reason": "Even when every answer is accepted separately, together they may leave gaps or contradict decisions in another branch."
+    },
+    {
+      "id": "q51",
+      "type": "question",
+      "stage": 3,
+      "from": [
+        "a50"
+      ],
+      "basis": "One wants to read the outcome of a branch quickly, but sometimes it matters to see how it was reached.",
+      "text": "What should a summary contain, and how can the details stay within reach?"
+    },
+    {
+      "id": "a51",
+      "type": "answer",
+      "from": [
+        "q51"
+      ],
+      "text": "A summary gives the final answer to the initial question, taking into account the answers to all later questions in all its branches. The first answer and the summary are kept separately. A branch can be collapsed, leaving the question and the summary in view, and expanded again to see the first answer and all the branches after it. The aim is to have such an expandable summary for every question that directly works out the intent.",
+      "reason": "The person needs both a quick overview of the result and a way to check how the first answer was refined during the discussion."
+    },
+    {
+      "id": "q52",
+      "type": "question",
+      "stage": 3,
+      "from": [
+        "a51"
+      ],
+      "basis": "A summary must take into account the answers to all questions of the branch.",
+      "text": "How does the agent check that nothing was missed?"
+    },
+    {
+      "id": "a52",
+      "type": "answer",
+      "from": [
+        "q52"
+      ],
+      "text": "After every writing of a summary, including a repeated one, the agent compares it with the initial question and all questions of the branch to the full depth. For every question it checks whether the summary conveys the accepted answer and the context needed to understand it. If something was missed, the agent extends the summary and repeats the check until everything is covered.",
+      "reason": "When generalising, it is easy to lose a condition from deep inside a branch and so change the meaning of a decision."
+    },
+    {
+      "id": "q53",
+      "type": "question",
+      "stage": 3,
+      "from": [
+        "a51"
+      ],
+      "basis": "A summary relies on the decisions of the whole branch.",
+      "text": "What should be done with a summary if a new question appears or an earlier decision changes?"
+    },
+    {
+      "id": "a53",
+      "type": "answer",
+      "from": [
+        "q53"
+      ],
+      "text": "The agent immediately deletes the outdated summary of the changed branch and the summaries of all branches above that depend on it. Other summaries are kept. After the branch is closed and checked again, the agent writes the summaries anew from the bottom up.",
+      "reason": "A change to one answer may make several outcomes wrong at once. Rebuilding from the bottom up takes into account refinements that have already been checked."
+    },
+    {
+      "id": "q54",
+      "type": "question",
+      "stage": 3,
+      "from": [
+        "a51"
+      ],
+      "basis": "Every question that works out the intent has a summary, but the implementer needs the whole task.",
+      "text": "What should be handed over to whoever will carry out the solution?"
+    },
+    {
+      "id": "a54",
+      "type": "answer",
+      "from": [
+        "q54"
+      ],
+      "text": "One final brief built from these summaries. It holds the problem, the intent, the acceptance criteria, the solution with its reasons and the implementation plan. The criteria and the plan are recorded on the map as accepted answers, so they are part of the summaries. From every item one can go to its place on the map. The person confirms the brief as a whole before the work starts. If they stopped the discussion earlier, the unfinished branches show accepted answers, open questions and risks instead of a summary.",
+      "reason": "The implementer may have taken no part in the discussion. They need a short coherent document, and the map lets them check where every decision came from."
+    },
+    {
+      "id": "q55",
+      "type": "question",
+      "stage": 4,
+      "from": [
+        "a54"
+      ],
+      "basis": "The plan is part of the brief for the implementer, so the system we are working through here needs one too.",
+      "text": "In what order should it be implemented, and how should each part be checked?"
+    },
+    {
+      "id": "a55",
+      "type": "answer",
+      "from": [
+        "q55"
+      ],
+      "text": "1. The map file. It stores the nodes and the links between them, even if one question follows from several nodes at once, as well as contradictions, summaries, confirmations and the history of the intent. Check: the program rejects invalid links. 2. The rules for the agent. Check: someone who took no part in the discussion understands every node from the path to it from the intent. 3. The page with the map. It highlights paths and recent changes and collapses branches to their summaries. Check: the person finds the current question without a hint. 4. The final brief for the implementer. Check: every item leads to its place on the map. 5. Working through a new task as a whole. Check: the person recognises their idea in the outcome. The main risks: the agent passes off its own proposal as the person's decision, a large map becomes inconvenient, there is nobody to read the map with fresh eyes.",
+      "reason": "The agent and the page rely on the contents of the file, so it goes first. The final brief needs finished summaries, and the system as a whole can be checked only when all its parts work."
+    },
+    {
+      "id": "q56",
+      "type": "question",
+      "stage": 3,
+      "from": [
+        "a13"
+      ],
+      "basis": "One map holds questions about the situation, the goal, the solution and its implementation, and they are easy to mix up.",
+      "text": "How can one see at once which stage of the discussion a question belongs to?"
+    },
+    {
+      "id": "a56",
+      "type": "answer",
+      "from": [
+        "q56"
+      ],
+      "text": "The map stays a single one but is divided into four coloured zones by stage: research, shaping the intent, finding the solution and working out the implementation. The first zone opens with the person's original request, that is, the intent while it is still raw. The second opens with the same intent, now refined and agreed. Every question lies in the zone of its stage. Nodes look and work the same way in all zones. If a question of one stage arose from another, the link between the zones is kept.",
+      "reason": "The person sees which stage the discussion is at and can notice that it moved to implementation too early."
+    },
+    {
+      "id": "q57",
+      "type": "question",
+      "stage": 3,
+      "from": [
+        "a11"
+      ],
+      "basis": "The current wording of the task must be at the beginning of the map, but the discussion starts from a raw idea.",
+      "text": "What should the beginning of the map show until the goal is agreed?"
+    },
+    {
+      "id": "a57",
+      "type": "answer",
+      "from": [
+        "q57"
+      ],
+      "text": "The person's original request in their own words. It is the same intent, only still raw. Questions that help to understand the situation branch out from it. When the person and the agent agree that they understand each other, the answers are brought together into a refined wording of this intent. It becomes the current one, and the further discussion goes from it. The map shows both wordings, the raw one at the start of the research and the agreed one at its end, but the task has one intent.",
+      "reason": "This shows what the person came with and how the goal took shape from it. A draft wording is not passed off as an agreed one."
+    },
+    {
+      "id": "q58",
+      "type": "question",
+      "stage": 3,
+      "from": [
+        "a11"
+      ],
+      "basis": "The discussion goes on in the chat, and its course is visible on the map. While looking through it, the person may notice a mistake.",
+      "text": "Where does the person open the map, and what do they do if they want to correct something in it?"
+    },
+    {
+      "id": "a58",
+      "type": "answer",
+      "from": [
+        "q58"
+      ],
+      "text": "The agent gives a link to the page with the map. It opens in the browser and updates itself. The person looks through the map and names any corrections in the chat, and the agent makes them. To continue later, including in a new chat, the person asks the agent to return to this map. Another reader can be given the whole map or a copy of the part they need.",
+      "reason": "Every correction may affect linked decisions. When the agent makes it, it checks the consequences at once and shows them to the person."
+    },
+    {
+      "id": "q59",
+      "type": "question",
+      "stage": 4,
+      "from": [
+        "a58"
+      ],
+      "basis": "People return to a map in another chat, where the earlier conversation may be missing.",
+      "text": "Where should the map be stored, so that the agent can continue from the same place?"
+    },
+    {
+      "id": "a59",
+      "type": "answer",
+      "from": [
+        "q59"
+      ],
+      "text": "In a separate JSON file in the project folder, one per task. The agent reads it before every reply to the person and checks it after every change. The page only shows the contents of the file.",
+      "reason": "The file does not depend on the chat and is available to any agent that works with the project. A single source of data keeps the map and the page from diverging."
+    },
+    {
+      "id": "q60",
+      "type": "question",
+      "stage": 2,
+      "from": [
+        "a9"
+      ],
+      "basis": "Even with agreement about the result, a condition on which its acceptance depends may be missed.",
+      "text": "How can we check that the discussion covered all the essential acceptance criteria?"
+    },
+    {
+      "id": "a60",
+      "type": "answer",
+      "from": [
+        "q60"
+      ],
+      "text": "The agent checks the criteria from four sides: whether the original problem is solved, what the person will be able to see or do, what happens in unusual or failing cases, and what the result must not do. Then it describes a finished result using a specific example and asks whether the person would accept it. Every reason to refuse refines the criteria. The check is finished when the person sees no more such reasons and confirms the criteria.",
+      "reason": "A missed condition is easier to notice in a specific example than in a general list. Looking from different sides keeps us from stopping at the successful case."
+    },
+    {
+      "id": "q61",
+      "type": "question",
+      "stage": 2,
+      "from": [
+        "a9"
+      ],
+      "basis": "Ideas of the result or of the acceptance criteria may differ.",
+      "text": "How will the person and the agent remove such differences?"
+    },
+    {
+      "id": "a61",
+      "type": "answer",
+      "from": [
+        "q61"
+      ],
+      "text": "The agent describes side by side its own understanding of the result and how it understood the person, and shows where exactly they differ. The person chooses the description that fits or gives their own. If it is hard to choose, they return to why the changes are needed and compare which option serves that better. The difference is removed when the person has confirmed one shared wording of the result and the criteria.",
+      "reason": "The same words may hide different expectations, so it is descriptions of the result that must be compared. The final choice stays with the person, because it is their idea."
+    },
+    {
+      "id": "q62",
+      "type": "question",
+      "stage": 2,
+      "from": [
+        "a9"
+      ],
+      "basis": "The very system that helps to work tasks through needs a shared picture of its result too.",
+      "text": "By what conditions will the person know that this system suits them?"
+    },
+    {
+      "id": "a62",
+      "type": "answer",
+      "from": [
+        "q62"
+      ],
+      "text": "The person comes with a raw idea and, before implementation starts, recognises their idea in the agent's wording. For every question it is visible why it arose, and for every decision why it was made. A reader who took no part in the discussion understands its course without the conversation. Differences are found before implementation, and the finished result matches what the person expected. This is checked on a new real task.",
+      "reason": "These conditions directly answer the original difficulty, when it is hard for the person to express the idea and to see how the agent understood it. A new task shows whether the system helps without knowledge of its own history."
+    },
+    {
+      "id": "q63",
+      "type": "question",
+      "stage": 2,
+      "from": [
+        "intent"
+      ],
+      "basis": "Every part of a task can be broken into still smaller parts.",
+      "text": "What should the breakdown result in, and when is it time to stop?"
+    },
+    {
+      "id": "a63",
+      "type": "answer",
+      "from": [
+        "q63"
+      ],
+      "text": "It should result in an agreed description of the task. It holds the problem, the goal, the conditions for accepting the result, the chosen solution with its reasons and the implementation plan. A part of the task is not broken down further if different ways of doing it would suit the person equally. The discussion is finished when no questions are left whose answers could noticeably change the result and the person has confirmed the brief as a whole. They may also stop earlier. Then the agent lists the unresolved questions and the risks they carry.",
+      "reason": "A task can be broken down endlessly, so a sign of sufficiency is needed. Detail is useful as long as it affects what the person will get. The rest can be trusted to the implementer."
+    }
+  ]
+}
