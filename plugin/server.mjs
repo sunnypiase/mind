@@ -64,7 +64,7 @@ ${Object.values(USAGE).join('\n')}`,
   },
   ask: {
     description: 'Mark what you are about to ask the person. Call it at the end of every step, right before the question in the chat. The map highlights that place.',
-    input: { map, target: str('id of a question or of a node with an issue, summary:<id>, intent, requirements, criteria, solution, plan, brief, stop'), why: str('Why exactly this now. Tell the person the same'),
+    input: { map, target: str('id of a question or of a node with an issue, summary:<id>, intent, requirements, criteria, solution, plan, brief, stop'), also: ids('More summaries shown in the same message, one consent confirms them all'), why: str('Why exactly this now. Tell the person the same'),
       said: str("The person's words, if they chose the direction"), without_review: str('Only when the reader does not work: what went wrong') }, required: ['target', 'why'],
     run(a) {
       const file = locate(project, a.map), m = ask(project, file, a)

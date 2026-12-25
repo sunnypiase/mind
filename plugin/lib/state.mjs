@@ -27,7 +27,7 @@ export function status(map, file) {
   const d = map.data, out = []
   out.push(`Map "${basename(file, SUFFIX)}". Stage ${phase(map) + 1} of 4: ${STAGES[phase(map)]}. Questions: ${map.questions.length}, open: ${map.open.length}.`)
   out.push(d.intent ? `Intent (agreed ${d.intent.agreed}): ${d.intent.text}` : `Original request (root node, id "intent"), the intent is not agreed yet: ${d.request}`)
-  if (d.current) out.push(`The person was asked about: ${d.current.target}${map.byId.get(d.current.target) ? ' "' + map.byId.get(d.current.target).text + '"' : ''}. Why this one: ${d.current.why}`)
+  if (d.current) out.push(`The person was asked about: ${[d.current.target, ...(d.current.also || [])].join(', ')}${map.byId.get(d.current.target) ? ' "' + map.byId.get(d.current.target).text + '"' : ''}. Why this one: ${d.current.why}`)
   if (map.issues.length) {
     out.push('THE DISCUSSION IS PAUSED. Resolve first:')
     out.push(...map.issues.map(n => `- ${n.id} ${ISSUES[n.item.issue.kind]}: ${n.item.issue.why} "${n.text}"`))

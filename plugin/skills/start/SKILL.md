@@ -69,7 +69,7 @@ If your ideas of the result differ, put your understanding side by side with how
 
 ## Summary and confirmation
 
-Do this as soon as a branch closes, before moving on to another part, so that the person sees its outcome on the map. When a branch has no open questions left, check it together with the whole map for gaps and contradictions. Then `summary`: the final answer to the initial question, taking every question of the branch into account. For each of them, name the fragment that conveys its answer. Build from the bottom up. Show the summary, ask whether it conveys the idea correctly (`ask summary:<id>`), and record `confirm`. Silence, a new topic and consent to separate answers are not a confirmation. Every question that directly works out the intent needs a summary.
+Do this as soon as a branch closes, before moving on to another part, so that the person sees its outcome on the map. When a branch has no open questions left, check it together with the whole map for gaps and contradictions. Then `summary`: the final answer to the initial question, taking every question of the branch into account. For each of them, name the fragment that conveys its answer. Build from the bottom up. Show the summary, ask whether it conveys the idea correctly (`ask summary:<id>`), and record `confirm`. If several summaries are ready, show them in one message and ask about them together (`ask` with `also`): one ordinary "yes" confirms them all. Silence, a new topic and consent to separate answers are not a confirmation. Every question that directly works out the intent needs a summary.
 
 ## The end
 

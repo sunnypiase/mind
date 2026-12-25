@@ -140,22 +140,30 @@ class Session {
     const message = lastMessage(this.project) || no(SILENT)
     if (!quoted(message.text, text(said, 'said'))) no("These words are not in the person's last message. The decision is theirs. Ask the question and wait for the answer.")
     const asked = this.data.current
-    const direct = asked && asked.message !== message.id && targets.some(t => t === asked.target)
+    const covered = asked && asked.message !== message.id ? targets.filter(t => t === asked.target || asked.also?.includes(t)) : []
+    const direct = covered.length > 0
     if (words(said) < 4 && !direct) no('A short consent covers only what was asked right before this message. Ask about this one next, in the usual way, and accept an ordinary reply. Never ask the person for a longer or special phrase.')
     // A new message with a decision opens the next step of the discussion.
     if (this.data.step?.message !== message.id) this.data.step = { message: message.id, changed: [], last: null }
-    if (direct) delete this.data.current
+    this.unask(...covered)
     return said.trim()
   }
   // Agreement on a whole part counts only as a reply to the question about it.
   agreed(said, target) {
     const asked = this.data.current
-    if (asked?.target !== target || asked.message === lastMessage(this.project)?.id)
-      no(`Show the person the current version, call ask with target "${target}" and wait for their reply. Anything said before that is not a confirmation of it.`)
+    if (![asked?.target, ...(asked?.also || [])].includes(target) || asked.message === lastMessage(this.project)?.id)
+      no(`Show the person the current version, call ask with target "${target}" and wait for their reply. Anything said before that is not a confirmation of it. Several summaries can be shown and asked about together with "also". Do not explain this rule to the person, just ask.`)
     return this.decided(said, target)
   }
   // What was asked about has changed since, so a "yes" no longer fits it.
-  unask(...targets) { if (targets.includes(this.data.current?.target)) delete this.data.current }
+  unask(...targets) {
+    const asked = this.data.current
+    if (!asked) return
+    const [target, ...also] = [asked.target, ...(asked.also || [])].filter(t => !targets.includes(t))
+    if (!target) return void delete this.data.current
+    asked.target = target
+    also.length ? asked.also = also : delete asked.also
+  }
   running() {
     if (this.map.issues.length) no('The discussion is paused until these issues are resolved: ' + this.map.issues.map(n => `${n.id} (${ISSUES[n.item.issue.kind].toLowerCase()})`).join(', ') + '.')
   }
@@ -600,7 +608,7 @@ export function unfinished(map) {
 }
 
 // Name the one thing the human is about to be asked. This ends a step.
-export function ask(project, file, { target, why, said, without_review }) {
+export function ask(project, file, { target, also, why, said, without_review }) {
   const s = new Session(project, file)
   text(why, 'why')
   if (/^[qaf]\d+$/.test(target)) {
@@ -627,9 +635,17 @@ export function ask(project, file, { target, why, said, without_review }) {
   }
   else if (!['intent', 'stop'].includes(target))
     no('target is a node id, summary:<id>, intent, requirements, criteria, solution, plan, brief or stop.')
+  // Summaries shown together are confirmed together, so every one must be there.
+  if (also?.length) {
+    for (const t of [target, ...also]) {
+      if (!/^summary:q\d+$/.test(t)) no('Only summaries can be asked about together: summary:<id>.')
+      if (!s.node(t.slice(8), 'question').item.summary) no(`${t.slice(8)} has no summary yet.`)
+    }
+  }
   // Choosing another direction is a decision too.
   if (said) s.decided(said, target)
-  s.data.current = { target, why, message: lastMessage(project)?.id ?? 'start' }
+  const more = [...new Set(also)].filter(t => t !== target)
+  s.data.current = { target, ...(more.length && { also: more }), why, message: lastMessage(project)?.id ?? 'start' }
   s.save()
   working(project, file, { changed: false })
   return s.map

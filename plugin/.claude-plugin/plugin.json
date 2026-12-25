@@ -1,7 +1,7 @@
 {
   "name": "mind",
   "displayName": "Mind",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "Turns a raw idea into a shared understanding of the task before implementation: one question at a time, the person's decisions on a live map, a final brief for the implementer",
   "author": { "name": "sunnypiase", "url": "https://github.com/sunnypiase" },
   "repository": "https://github.com/sunnypiase/mind",

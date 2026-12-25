@@ -333,6 +333,27 @@ test('q48 q53: a better explanation or a fact keeps what was confirmed, a new me
   assert.ok(!t.map.data.solution.confirmed && !t.map.data.plan.confirmed && !t.node(q).item.confirmed)
 })
 
+test('q48: summaries shown together are confirmed by one yes', () => {
+  const t = discussion(), all = [1, 2, 3].map(() => { const q = t.question('intent', 1); t.accept(q); return q })
+  t.reviewed()
+  const [x, y, z] = all.map(q => 'summary:' + q), sum = q => t.do({ op: 'summary', id: q, text: 'Outcome', covers: { [q]: 'Outcome' } })
+  sum(all[0])
+  throws(() => t.ask(x, { also: [y] }), /has no summary yet/)
+  sum(all[1]); sum(all[2])
+  throws(() => t.ask(x, { also: ['plan'] }), /Only summaries/)
+  t.ask(x, { also: [y] }); t.say('yes')
+  const confirm = what => ({ op: 'confirm', what, said: 'yes' })
+  throws(() => t.do(confirm(z)), /call ask with target/)
+  t.do(confirm(y)); t.do(confirm(x))
+  assert.ok(!t.map.data.current)
+})
+
+test('q48: a better link keeps what was confirmed', () => {
+  const t = discussion(), { q, a, c } = t.plan()
+  t.do({ op: 'revise', id: q, from: ['intent', t.node(c).answer.id] })
+  assert.ok(['criteria', 'solution', 'plan'].every(k => t.map.data[k].confirmed) && !t.map.issues.length && a)
+})
+
 test('q28: a deleted id is never given to another card', () => {
   const t = discussion(), q = t.question('intent', 1)
   t.say('delete this question for good'); t.do({ op: 'delete', ids: [q], said: 'delete this question for good' })
